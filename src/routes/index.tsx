@@ -113,6 +113,19 @@ function Index() {
           Privacy Policy
         </Link>
       </footer>
+      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
+        <Link to="/faq" className="underline-offset-4 hover:underline">
+          FAQ
+        </Link>
+        {" · "}
+        <Link to="/terms" className="underline-offset-4 hover:underline">
+          Terms and Conditions
+        </Link>
+        {" · "}
+        <Link to="/privacy" className="underline-offset-4 hover:underline">
+          Privacy Policy
+        </Link>
+      </footer>
     </div>
   );
 }
