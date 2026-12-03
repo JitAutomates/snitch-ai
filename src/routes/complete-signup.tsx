@@ -82,7 +82,7 @@ function CompleteSignupPage() {
       return;
     }
     if (!birthDate || !meetsMinimumAge(birthDate)) {
-      setError("You must be 13 or older to use Snitch.");
+      setError(AGE_GATE_MESSAGE);
       return;
     }
     setBusy(true);
