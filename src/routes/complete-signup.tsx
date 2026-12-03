@@ -1,4 +1,8 @@
-import { meetsMinimumAge } from "@/lib/age-verification";
+import {
+  AGE_GATE_MESSAGE,
+  maxAllowedBirthDateIso,
+  meetsMinimumAge,
+} from "@/lib/age-verification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
