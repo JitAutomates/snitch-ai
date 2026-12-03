@@ -1,4 +1,7 @@
-import { meetsMinimumAge } from "@/lib/age-verification";
+import {
+  AGE_GATE_MESSAGE,
+  meetsMinimumAge,
+} from "@/lib/age-verification";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
@@ -16,17 +19,16 @@ const Body = z
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-
-
 async function post({ request }: { request: Request }) {
   try {
     const parsed = Body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return json({ error: "Invalid signup payload" }, 400);
+
+    // Age gate — never persist birth_date
     if (!meetsMinimumAge(parsed.data.birth_date)) {
-      return json({ error: "You must be 13 or older to use Snitch." }, 400);
+      return json({ error: AGE_GATE_MESSAGE }, 400);
     }
 
-    // Reject passwords that appear in known breaches (HIBP k-anonymity).
     try {
       const { isPasswordLeaked, LEAKED_PASSWORD_MESSAGE } = await import(
         "@/server/password-policy"
@@ -60,11 +62,11 @@ async function post({ request }: { request: Request }) {
         429,
       );
     }
-
     await recordEvent(db, ipHash, "signup");
 
     const url = process.env["SUPABASE_URL"];
-    const anon = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
+    const anon =
+      process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
     if (!url || !anon) return json({ error: "Auth is not configured" }, 500);
 
     const origin =
@@ -75,14 +77,18 @@ async function post({ request }: { request: Request }) {
       auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     });
 
+    const displayName = parsed.data.display_name.trim().slice(0, 80);
+
     const { data, error } = await client.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
         emailRedirectTo: origin,
         data: {
-          display_name: parsed.data.display_name,
-          birth_date: parsed.data.birth_date,
+          display_name: displayName || undefined,
+          // Flags only — do not store birth_date
+          is_adult: true,
+          age_verified: true,
         },
       },
     });
@@ -90,10 +96,19 @@ async function post({ request }: { request: Request }) {
     if (error) return json({ error: error.message }, 400);
 
     if (data.user) {
-      await db.from("profiles").upsert(
-        { id: data.user.id, is_adult: true },
+      const { error: profileError } = await db.from("profiles").upsert(
+        {
+          id: data.user.id,
+          is_adult: true,
+          age_verified: true,
+          display_name: displayName || null,
+        },
         { onConflict: "id" },
       );
+      if (profileError) {
+        console.error("[auth/signup] profile upsert", profileError);
+        // Account exists; profile can be fixed on next login / confirm-age
+      }
     }
 
     return json({
