@@ -240,14 +240,15 @@ function AuthPage() {
                     id="dob"
                     type="date"
                     required
+                    max={maxAllowedBirthDateIso()}
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
-                  />
+                    />
                   <p className="text-xs text-muted-foreground">
-                    You must be 13 or older. We only keep a yes or no, not your birth date.
+                    You must be 13 or older. We only keep a yes or no, not your birth date
                   </p>
                 </div>
-                                <label className="flex items-start gap-3 text-sm text-muted-foreground">
+                <label className="flex items-start gap-3 text-sm text-muted-foreground">
                   <Checkbox
                     checked={agree}
                     onCheckedChange={(v) => setAgree(v === true)}
