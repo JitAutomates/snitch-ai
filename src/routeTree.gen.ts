@@ -12,7 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CompleteSignupRouteImport } from './routes/complete-signup'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ForgetPasswordRouteImport } from './routes/forget-password'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedBriefsRouteImport } from './routes/_authenticated/briefs'
 import { Route as AuthenticatedCompetitorMonitorRouteImport } from './routes/_authenticated/competitor-monitor'
@@ -21,11 +26,27 @@ import { Route as AuthenticatedMonitorsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedPaymentRouteImport } from './routes/_authenticated/payment'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
 import { Route as ApiActivityRefreshRouteImport } from './routes/api/activity/refresh'
+import { Route as ApiAuthConfirmAgeRouteImport } from './routes/api/auth/confirm-age'
+import { Route as ApiAuthSigninRouteImport } from './routes/api/auth/signin'
+import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
 import { Route as ApiBriefsGenerateRouteImport } from './routes/api/briefs/generate'
+import { Route as ApiBriefsListRouteImport } from './routes/api/briefs/list'
+import { Route as ApiBriefsPinRouteImport } from './routes/api/briefs/pin'
+import { Route as ApiDataCompetitorsRouteImport } from './routes/api/data/competitors'
+import { Route as ApiDataDashboardRouteImport } from './routes/api/data/dashboard'
+import { Route as ApiDataMonitorsRouteImport } from './routes/api/data/monitors'
+import { Route as ApiMeProfileRouteImport } from './routes/api/me/profile'
 import { Route as ApiNewsGenerateRouteImport } from './routes/api/news/generate'
 import { Route as ApiPeersResolveRouteImport } from './routes/api/peers/resolve'
 import { Route as ApiPricingRefreshRouteImport } from './routes/api/pricing/refresh'
+import { Route as ApiStripeCheckoutRouteImport } from './routes/api/stripe/checkout'
+import { Route as ApiStripePortalRouteImport } from './routes/api/stripe/portal'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
+import { Route as ApiAuthForgotCompleteRouteImport } from './routes/api/auth/forgot/complete'
+import { Route as ApiAuthForgotRequestRouteImport } from './routes/api/auth/forgot/request'
+import { Route as ApiAuthForgotVerifyRouteImport } from './routes/api/auth/forgot/verify'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,9 +62,34 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompleteSignupRoute = CompleteSignupRouteImport.update({
+  id: '/complete-signup',
+  path: '/complete-signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgetPasswordRoute = ForgetPasswordRouteImport.update({
+  id: '/forget-password',
+  path: '/forget-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
@@ -87,14 +133,64 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
+  id: '/api/account/delete',
+  path: '/api/account/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiActivityRefreshRoute = ApiActivityRefreshRouteImport.update({
   id: '/api/activity/refresh',
   path: '/api/activity/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthConfirmAgeRoute = ApiAuthConfirmAgeRouteImport.update({
+  id: '/api/auth/confirm-age',
+  path: '/api/auth/confirm-age',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSigninRoute = ApiAuthSigninRouteImport.update({
+  id: '/api/auth/signin',
+  path: '/api/auth/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSignupRoute = ApiAuthSignupRouteImport.update({
+  id: '/api/auth/signup',
+  path: '/api/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBriefsGenerateRoute = ApiBriefsGenerateRouteImport.update({
   id: '/api/briefs/generate',
   path: '/api/briefs/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBriefsListRoute = ApiBriefsListRouteImport.update({
+  id: '/api/briefs/list',
+  path: '/api/briefs/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBriefsPinRoute = ApiBriefsPinRouteImport.update({
+  id: '/api/briefs/pin',
+  path: '/api/briefs/pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDataCompetitorsRoute = ApiDataCompetitorsRouteImport.update({
+  id: '/api/data/competitors',
+  path: '/api/data/competitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDataDashboardRoute = ApiDataDashboardRouteImport.update({
+  id: '/api/data/dashboard',
+  path: '/api/data/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDataMonitorsRoute = ApiDataMonitorsRouteImport.update({
+  id: '/api/data/monitors',
+  path: '/api/data/monitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeProfileRoute = ApiMeProfileRouteImport.update({
+  id: '/api/me/profile',
+  path: '/api/me/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiNewsGenerateRoute = ApiNewsGenerateRouteImport.update({
@@ -112,11 +208,46 @@ const ApiPricingRefreshRoute = ApiPricingRefreshRouteImport.update({
   path: '/api/pricing/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStripeCheckoutRoute = ApiStripeCheckoutRouteImport.update({
+  id: '/api/stripe/checkout',
+  path: '/api/stripe/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripePortalRoute = ApiStripePortalRouteImport.update({
+  id: '/api/stripe/portal',
+  path: '/api/stripe/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthForgotCompleteRoute = ApiAuthForgotCompleteRouteImport.update({
+  id: '/api/auth/forgot/complete',
+  path: '/api/auth/forgot/complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthForgotRequestRoute = ApiAuthForgotRequestRouteImport.update({
+  id: '/api/auth/forgot/request',
+  path: '/api/auth/forgot/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthForgotVerifyRoute = ApiAuthForgotVerifyRouteImport.update({
+  id: '/api/auth/forgot/verify',
+  path: '/api/auth/forgot/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/complete-signup': typeof CompleteSignupRoute
+  '/faq': typeof FaqRoute
+  '/forget-password': typeof ForgetPasswordRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/briefs': typeof AuthenticatedBriefsRoute
   '/competitor-monitor': typeof AuthenticatedCompetitorMonitorRoute
@@ -125,16 +256,37 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payment': typeof AuthenticatedPaymentRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/activity/refresh': typeof ApiActivityRefreshRoute
+  '/api/auth/confirm-age': typeof ApiAuthConfirmAgeRoute
+  '/api/auth/signin': typeof ApiAuthSigninRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
+  '/api/briefs/list': typeof ApiBriefsListRoute
+  '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/data/competitors': typeof ApiDataCompetitorsRoute
+  '/api/data/dashboard': typeof ApiDataDashboardRoute
+  '/api/data/monitors': typeof ApiDataMonitorsRoute
+  '/api/me/profile': typeof ApiMeProfileRoute
   '/api/news/generate': typeof ApiNewsGenerateRoute
   '/api/peers/resolve': typeof ApiPeersResolveRoute
   '/api/pricing/refresh': typeof ApiPricingRefreshRoute
+  '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
+  '/api/stripe/portal': typeof ApiStripePortalRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/auth/forgot/complete': typeof ApiAuthForgotCompleteRoute
+  '/api/auth/forgot/request': typeof ApiAuthForgotRequestRoute
+  '/api/auth/forgot/verify': typeof ApiAuthForgotVerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/complete-signup': typeof CompleteSignupRoute
+  '/faq': typeof FaqRoute
+  '/forget-password': typeof ForgetPasswordRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/briefs': typeof AuthenticatedBriefsRoute
   '/competitor-monitor': typeof AuthenticatedCompetitorMonitorRoute
@@ -143,18 +295,39 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payment': typeof AuthenticatedPaymentRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/activity/refresh': typeof ApiActivityRefreshRoute
+  '/api/auth/confirm-age': typeof ApiAuthConfirmAgeRoute
+  '/api/auth/signin': typeof ApiAuthSigninRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
+  '/api/briefs/list': typeof ApiBriefsListRoute
+  '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/data/competitors': typeof ApiDataCompetitorsRoute
+  '/api/data/dashboard': typeof ApiDataDashboardRoute
+  '/api/data/monitors': typeof ApiDataMonitorsRoute
+  '/api/me/profile': typeof ApiMeProfileRoute
   '/api/news/generate': typeof ApiNewsGenerateRoute
   '/api/peers/resolve': typeof ApiPeersResolveRoute
   '/api/pricing/refresh': typeof ApiPricingRefreshRoute
+  '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
+  '/api/stripe/portal': typeof ApiStripePortalRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/auth/forgot/complete': typeof ApiAuthForgotCompleteRoute
+  '/api/auth/forgot/request': typeof ApiAuthForgotRequestRoute
+  '/api/auth/forgot/verify': typeof ApiAuthForgotVerifyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/complete-signup': typeof CompleteSignupRoute
+  '/faq': typeof FaqRoute
+  '/forget-password': typeof ForgetPasswordRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/briefs': typeof AuthenticatedBriefsRoute
   '/_authenticated/competitor-monitor': typeof AuthenticatedCompetitorMonitorRoute
@@ -163,18 +336,39 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payment': typeof AuthenticatedPaymentRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/activity/refresh': typeof ApiActivityRefreshRoute
+  '/api/auth/confirm-age': typeof ApiAuthConfirmAgeRoute
+  '/api/auth/signin': typeof ApiAuthSigninRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
+  '/api/briefs/list': typeof ApiBriefsListRoute
+  '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/data/competitors': typeof ApiDataCompetitorsRoute
+  '/api/data/dashboard': typeof ApiDataDashboardRoute
+  '/api/data/monitors': typeof ApiDataMonitorsRoute
+  '/api/me/profile': typeof ApiMeProfileRoute
   '/api/news/generate': typeof ApiNewsGenerateRoute
   '/api/peers/resolve': typeof ApiPeersResolveRoute
   '/api/pricing/refresh': typeof ApiPricingRefreshRoute
+  '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
+  '/api/stripe/portal': typeof ApiStripePortalRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
+  '/api/auth/forgot/complete': typeof ApiAuthForgotCompleteRoute
+  '/api/auth/forgot/request': typeof ApiAuthForgotRequestRoute
+  '/api/auth/forgot/verify': typeof ApiAuthForgotVerifyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/complete-signup'
+    | '/faq'
+    | '/forget-password'
+    | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/billing'
     | '/briefs'
     | '/competitor-monitor'
@@ -183,16 +377,37 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payment'
     | '/settings'
+    | '/api/account/delete'
     | '/api/activity/refresh'
+    | '/api/auth/confirm-age'
+    | '/api/auth/signin'
+    | '/api/auth/signup'
     | '/api/briefs/generate'
+    | '/api/briefs/list'
+    | '/api/briefs/pin'
+    | '/api/data/competitors'
+    | '/api/data/dashboard'
+    | '/api/data/monitors'
+    | '/api/me/profile'
     | '/api/news/generate'
     | '/api/peers/resolve'
     | '/api/pricing/refresh'
+    | '/api/stripe/checkout'
+    | '/api/stripe/portal'
+    | '/api/stripe/webhook'
+    | '/api/auth/forgot/complete'
+    | '/api/auth/forgot/request'
+    | '/api/auth/forgot/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/complete-signup'
+    | '/faq'
+    | '/forget-password'
+    | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/billing'
     | '/briefs'
     | '/competitor-monitor'
@@ -201,17 +416,38 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payment'
     | '/settings'
+    | '/api/account/delete'
     | '/api/activity/refresh'
+    | '/api/auth/confirm-age'
+    | '/api/auth/signin'
+    | '/api/auth/signup'
     | '/api/briefs/generate'
+    | '/api/briefs/list'
+    | '/api/briefs/pin'
+    | '/api/data/competitors'
+    | '/api/data/dashboard'
+    | '/api/data/monitors'
+    | '/api/me/profile'
     | '/api/news/generate'
     | '/api/peers/resolve'
     | '/api/pricing/refresh'
+    | '/api/stripe/checkout'
+    | '/api/stripe/portal'
+    | '/api/stripe/webhook'
+    | '/api/auth/forgot/complete'
+    | '/api/auth/forgot/request'
+    | '/api/auth/forgot/verify'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/complete-signup'
+    | '/faq'
+    | '/forget-password'
+    | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/_authenticated/billing'
     | '/_authenticated/briefs'
     | '/_authenticated/competitor-monitor'
@@ -220,23 +456,60 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/payment'
     | '/_authenticated/settings'
+    | '/api/account/delete'
     | '/api/activity/refresh'
+    | '/api/auth/confirm-age'
+    | '/api/auth/signin'
+    | '/api/auth/signup'
     | '/api/briefs/generate'
+    | '/api/briefs/list'
+    | '/api/briefs/pin'
+    | '/api/data/competitors'
+    | '/api/data/dashboard'
+    | '/api/data/monitors'
+    | '/api/me/profile'
     | '/api/news/generate'
     | '/api/peers/resolve'
     | '/api/pricing/refresh'
+    | '/api/stripe/checkout'
+    | '/api/stripe/portal'
+    | '/api/stripe/webhook'
+    | '/api/auth/forgot/complete'
+    | '/api/auth/forgot/request'
+    | '/api/auth/forgot/verify'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CompleteSignupRoute: typeof CompleteSignupRoute
+  FaqRoute: typeof FaqRoute
+  ForgetPasswordRoute: typeof ForgetPasswordRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
+  ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
   ApiActivityRefreshRoute: typeof ApiActivityRefreshRoute
+  ApiAuthConfirmAgeRoute: typeof ApiAuthConfirmAgeRoute
+  ApiAuthSigninRoute: typeof ApiAuthSigninRoute
+  ApiAuthSignupRoute: typeof ApiAuthSignupRoute
   ApiBriefsGenerateRoute: typeof ApiBriefsGenerateRoute
+  ApiBriefsListRoute: typeof ApiBriefsListRoute
+  ApiBriefsPinRoute: typeof ApiBriefsPinRoute
+  ApiDataCompetitorsRoute: typeof ApiDataCompetitorsRoute
+  ApiDataDashboardRoute: typeof ApiDataDashboardRoute
+  ApiDataMonitorsRoute: typeof ApiDataMonitorsRoute
+  ApiMeProfileRoute: typeof ApiMeProfileRoute
   ApiNewsGenerateRoute: typeof ApiNewsGenerateRoute
   ApiPeersResolveRoute: typeof ApiPeersResolveRoute
   ApiPricingRefreshRoute: typeof ApiPricingRefreshRoute
+  ApiStripeCheckoutRoute: typeof ApiStripeCheckoutRoute
+  ApiStripePortalRoute: typeof ApiStripePortalRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
+  ApiAuthForgotCompleteRoute: typeof ApiAuthForgotCompleteRoute
+  ApiAuthForgotRequestRoute: typeof ApiAuthForgotRequestRoute
+  ApiAuthForgotVerifyRoute: typeof ApiAuthForgotVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -262,11 +535,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/complete-signup': {
+      id: '/complete-signup'
+      path: '/complete-signup'
+      fullPath: '/complete-signup'
+      preLoaderRoute: typeof CompleteSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forget-password': {
+      id: '/forget-password'
+      path: '/forget-password'
+      fullPath: '/forget-password'
+      preLoaderRoute: typeof ForgetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/billing': {
@@ -325,6 +633,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/account/delete': {
+      id: '/api/account/delete'
+      path: '/api/account/delete'
+      fullPath: '/api/account/delete'
+      preLoaderRoute: typeof ApiAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/activity/refresh': {
       id: '/api/activity/refresh'
       path: '/api/activity/refresh'
@@ -332,11 +647,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiActivityRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/confirm-age': {
+      id: '/api/auth/confirm-age'
+      path: '/api/auth/confirm-age'
+      fullPath: '/api/auth/confirm-age'
+      preLoaderRoute: typeof ApiAuthConfirmAgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/signin': {
+      id: '/api/auth/signin'
+      path: '/api/auth/signin'
+      fullPath: '/api/auth/signin'
+      preLoaderRoute: typeof ApiAuthSigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/signup': {
+      id: '/api/auth/signup'
+      path: '/api/auth/signup'
+      fullPath: '/api/auth/signup'
+      preLoaderRoute: typeof ApiAuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/briefs/generate': {
       id: '/api/briefs/generate'
       path: '/api/briefs/generate'
       fullPath: '/api/briefs/generate'
       preLoaderRoute: typeof ApiBriefsGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/briefs/list': {
+      id: '/api/briefs/list'
+      path: '/api/briefs/list'
+      fullPath: '/api/briefs/list'
+      preLoaderRoute: typeof ApiBriefsListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/briefs/pin': {
+      id: '/api/briefs/pin'
+      path: '/api/briefs/pin'
+      fullPath: '/api/briefs/pin'
+      preLoaderRoute: typeof ApiBriefsPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/data/competitors': {
+      id: '/api/data/competitors'
+      path: '/api/data/competitors'
+      fullPath: '/api/data/competitors'
+      preLoaderRoute: typeof ApiDataCompetitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/data/dashboard': {
+      id: '/api/data/dashboard'
+      path: '/api/data/dashboard'
+      fullPath: '/api/data/dashboard'
+      preLoaderRoute: typeof ApiDataDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/data/monitors': {
+      id: '/api/data/monitors'
+      path: '/api/data/monitors'
+      fullPath: '/api/data/monitors'
+      preLoaderRoute: typeof ApiDataMonitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/profile': {
+      id: '/api/me/profile'
+      path: '/api/me/profile'
+      fullPath: '/api/me/profile'
+      preLoaderRoute: typeof ApiMeProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/news/generate': {
@@ -358,6 +736,48 @@ declare module '@tanstack/react-router' {
       path: '/api/pricing/refresh'
       fullPath: '/api/pricing/refresh'
       preLoaderRoute: typeof ApiPricingRefreshRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe/checkout': {
+      id: '/api/stripe/checkout'
+      path: '/api/stripe/checkout'
+      fullPath: '/api/stripe/checkout'
+      preLoaderRoute: typeof ApiStripeCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe/portal': {
+      id: '/api/stripe/portal'
+      path: '/api/stripe/portal'
+      fullPath: '/api/stripe/portal'
+      preLoaderRoute: typeof ApiStripePortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/forgot/complete': {
+      id: '/api/auth/forgot/complete'
+      path: '/api/auth/forgot/complete'
+      fullPath: '/api/auth/forgot/complete'
+      preLoaderRoute: typeof ApiAuthForgotCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/forgot/request': {
+      id: '/api/auth/forgot/request'
+      path: '/api/auth/forgot/request'
+      fullPath: '/api/auth/forgot/request'
+      preLoaderRoute: typeof ApiAuthForgotRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/forgot/verify': {
+      id: '/api/auth/forgot/verify'
+      path: '/api/auth/forgot/verify'
+      fullPath: '/api/auth/forgot/verify'
+      preLoaderRoute: typeof ApiAuthForgotVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -392,12 +812,33 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CompleteSignupRoute: CompleteSignupRoute,
+  FaqRoute: FaqRoute,
+  ForgetPasswordRoute: ForgetPasswordRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
+  ApiAccountDeleteRoute: ApiAccountDeleteRoute,
   ApiActivityRefreshRoute: ApiActivityRefreshRoute,
+  ApiAuthConfirmAgeRoute: ApiAuthConfirmAgeRoute,
+  ApiAuthSigninRoute: ApiAuthSigninRoute,
+  ApiAuthSignupRoute: ApiAuthSignupRoute,
   ApiBriefsGenerateRoute: ApiBriefsGenerateRoute,
+  ApiBriefsListRoute: ApiBriefsListRoute,
+  ApiBriefsPinRoute: ApiBriefsPinRoute,
+  ApiDataCompetitorsRoute: ApiDataCompetitorsRoute,
+  ApiDataDashboardRoute: ApiDataDashboardRoute,
+  ApiDataMonitorsRoute: ApiDataMonitorsRoute,
+  ApiMeProfileRoute: ApiMeProfileRoute,
   ApiNewsGenerateRoute: ApiNewsGenerateRoute,
   ApiPeersResolveRoute: ApiPeersResolveRoute,
   ApiPricingRefreshRoute: ApiPricingRefreshRoute,
+  ApiStripeCheckoutRoute: ApiStripeCheckoutRoute,
+  ApiStripePortalRoute: ApiStripePortalRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
+  ApiAuthForgotCompleteRoute: ApiAuthForgotCompleteRoute,
+  ApiAuthForgotRequestRoute: ApiAuthForgotRequestRoute,
+  ApiAuthForgotVerifyRoute: ApiAuthForgotVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
