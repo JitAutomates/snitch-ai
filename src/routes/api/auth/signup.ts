@@ -107,10 +107,16 @@ async function post({ request }: { request: Request }) {
       );
       if (profileError) {
         console.error("[auth/signup] profile upsert", profileError);
-        // Account exists; profile can be fixed on next login / confirm-age
+      } else {
+        try {
+          const { grantCardFreeTrial } = await import("@/server/trial");
+          await grantCardFreeTrial(db, data.user.id);
+        } catch (e) {
+          console.error("[auth/signup] trial grant", e);
+        }
       }
     }
-
+    
     return json({
       ok: true,
       needsEmailConfirm: !data.session,
