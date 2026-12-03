@@ -1,4 +1,4 @@
-import { meetsMinimumAge } from "@/lib/age-verification";
+import { AGE_GATE_MESSAGE, meetsMinimumAge } from "@/lib/age-verification";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -51,7 +51,7 @@ async function post({ request }: { request: Request }) {
         /* ignore */
       }
       return json(
-        { error: "You must be 13 or older to use Snitch.", rejected: true },
+        { error: AGE_GATE_MESSAGE, rejected: true },
         403,
       );
     }
