@@ -45,10 +45,54 @@ export async function getPlan(
   db: SupabaseClient,
   userId: string,
 ): Promise<"free" | "premium"> {
+  const { effectivePlanFromRow } = await import("@/server/trial");
   const { data } = await db
     .from("profiles")
-    .select("plan")
+    .select("plan, plan_renews_at, stripe_subscription_id, trial_started_at")
     .eq("id", userId)
     .maybeSingle();
-  return data?.plan === "premium" ? "premium" : "free";
+
+  const effective = effectivePlanFromRow(data);
+  // Lazy demote if trial lapsed but row still says premium
+  if (
+    data?.plan === "premium" &&
+    effective.plan === "free" &&
+    !data.stripe_subscription_id
+  ) {
+    await db
+      .from("profiles")
+      .update({ plan: "free", plan_updated_at: new Date().toISOString() })
+      .eq("id", userId)
+      .eq("plan", "premium");
+  }
+  return effective.plan;
+}
+
+export async function getPlanDetails(
+  db: SupabaseClient,
+  userId: string,
+): Promise<{
+  plan: "free" | "premium";
+  isTrial: boolean;
+  renewsAt: string | null;
+}> {
+  const { effectivePlanFromRow } = await import("@/server/trial");
+  const { data } = await db
+    .from("profiles")
+    .select("plan, plan_renews_at, stripe_subscription_id, trial_started_at")
+    .eq("id", userId)
+    .maybeSingle();
+  const effective = effectivePlanFromRow(data);
+  if (
+    data?.plan === "premium" &&
+    effective.plan === "free" &&
+    !data.stripe_subscription_id
+  ) {
+    await db
+      .from("profiles")
+      .update({ plan: "free", plan_updated_at: new Date().toISOString() })
+      .eq("id", userId)
+      .eq("plan", "premium");
+  }
+  return effective;
 }
