@@ -148,9 +148,10 @@ function CompleteSignupPage() {
             id="dob"
             type="date"
             required
+            max={maxAllowedBirthDateIso()}
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
-          />
+            />
         </div>
         <label className="flex items-start gap-3 text-sm text-muted-foreground">
           <Checkbox
