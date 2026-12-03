@@ -165,11 +165,9 @@ function AuthPage() {
       }
     } catch (err) {
       const raw = err instanceof Error ? err.message : "Something went wrong.";
-      const msg = raw.includes("13 or older")
-        ? "You must be 13 or older to use Snitch."
-        : /invalid login credentials/i.test(raw)
-          ? "Incorrect email or password. Please try again."
-          : raw;
+      const msg = raw.includes("13 or older") || raw.includes("older to use Snitch")
+        ? AGE_GATE_MESSAGE
+        : raw;
       setFormError(msg);
       toast.error(msg);
     } finally {
