@@ -1,3 +1,4 @@
+import { meetsMinimumAge } from "@/lib/age-verification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { authFetch } from "@/lib/api";
@@ -29,14 +30,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-/** Returns true when the given ISO date is at least 18 years ago. */
-function isAdult(iso: string): boolean {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return false;
-  const cutoff = new Date();
-  cutoff.setFullYear(cutoff.getFullYear() - 18);
-  return d <= cutoff;
-}
+
 
 function AuthPage() {
   const search = Route.useSearch();
@@ -104,7 +98,7 @@ function AuthPage() {
     setBusy(true);
     try {
             if (mode === "signup") {
-        if (!isAdult(birthDate)) throw new Error("You must be 18 or older to use Snitch.");
+        if (!meetsMinimumAge(birthDate)) throw new Error("You must be 13 or older to use Snitch.");
         if (!agree) throw new Error("Please accept the terms and privacy policy.");
         const res = await fetch("/api/auth/signup", {
           method: "POST",
@@ -166,8 +160,8 @@ function AuthPage() {
       }
     } catch (err) {
       const raw = err instanceof Error ? err.message : "Something went wrong.";
-      const msg = raw.includes("18 or older")
-        ? "You must be 18 or older to use Snitch."
+      const msg = raw.includes("13 or older")
+        ? "You must be 13 or older to use Snitch."
         : /invalid login credentials/i.test(raw)
           ? "Incorrect email or password. Please try again."
           : raw;
@@ -247,7 +241,7 @@ function AuthPage() {
                     onChange={(e) => setBirthDate(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    You must be 18 or older. We only keep a yes or no, not your birth date.
+                    You must be 13 or older. We only keep a yes or no, not your birth date.
                   </p>
                 </div>
                                 <label className="flex items-start gap-3 text-sm text-muted-foreground">

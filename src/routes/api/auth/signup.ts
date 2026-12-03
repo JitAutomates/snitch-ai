@@ -1,3 +1,4 @@
+import { meetsMinimumAge } from "@/lib/age-verification";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
@@ -15,20 +16,14 @@ const Body = z
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-function isAdult(iso: string): boolean {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return false;
-  const cutoff = new Date();
-  cutoff.setFullYear(cutoff.getFullYear() - 18);
-  return d <= cutoff;
-}
+
 
 async function post({ request }: { request: Request }) {
   try {
     const parsed = Body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return json({ error: "Invalid signup payload" }, 400);
-    if (!isAdult(parsed.data.birth_date)) {
-      return json({ error: "You must be 18 or older to use Snitch." }, 400);
+    if (!meetsMinimumAge(parsed.data.birth_date)) {
+      return json({ error: "You must be 13 or older to use Snitch." }, 400);
     }
 
     // Reject passwords that appear in known breaches (HIBP k-anonymity).

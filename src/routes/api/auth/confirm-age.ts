@@ -1,3 +1,4 @@
+import { meetsMinimumAge } from "@/lib/age-verification";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -12,17 +13,7 @@ const Body = z
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Parse YYYY-MM-DD as local calendar date (avoid UTC midnight edge cases). */
-function isAdult(iso: string): boolean {
-  const parts = iso.split("-").map((p) => Number(p));
-  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return false;
-  const [y, m, d] = parts as [number, number, number];
-  const birth = new Date(y, m - 1, d, 12, 0, 0, 0);
-  const cutoff = new Date();
-  cutoff.setHours(12, 0, 0, 0);
-  cutoff.setFullYear(cutoff.getFullYear() - 18);
-  return birth.getTime() <= cutoff.getTime();
-}
+
 
 async function post({ request }: { request: Request }) {
   try {
@@ -48,7 +39,7 @@ async function post({ request }: { request: Request }) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as SupabaseClient;
 
-    if (!isAdult(parsed.data.birth_date)) {
+    if (!meetsMinimumAge(parsed.data.birth_date)) {
       try {
         await db.from("profiles").delete().eq("id", userId);
       } catch {
@@ -60,7 +51,7 @@ async function post({ request }: { request: Request }) {
         /* ignore */
       }
       return json(
-        { error: "You must be 18 or older to use Snitch.", rejected: true },
+        { error: "You must be 13 or older to use Snitch.", rejected: true },
         403,
       );
     }

@@ -1,3 +1,4 @@
+import { meetsMinimumAge } from "@/lib/age-verification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -12,23 +13,18 @@ export const Route = createFileRoute("/complete-signup")({
   head: () => ({
     meta: [
       { title: "Confirm age | Snitch" },
-      { name: "description", content: "Confirm you are 18 or older to use Snitch." },
+      { name: "description", content: "Confirm you are 13 or older to use Snitch." },
+      { property: "og:title", content: "Confirm age | Snitch" },
+      { property: "og:description", content: "Confirm you are 13 or older to use Snitch." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: CompleteSignupPage,
 });
 
-function isAdult(iso: string): boolean {
-  const parts = iso.split("-").map((p) => Number(p));
-  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return false;
-  const [y, m, d] = parts as [number, number, number];
-  const birth = new Date(y, m - 1, d, 12, 0, 0, 0);
-  const cutoff = new Date();
-  cutoff.setHours(12, 0, 0, 0);
-  cutoff.setFullYear(cutoff.getFullYear() - 18);
-  return birth.getTime() <= cutoff.getTime();
-}
+
 
 function CompleteSignupPage() {
   const navigate = useNavigate();
@@ -65,7 +61,7 @@ function CompleteSignupPage() {
           return;
         }
       } catch {
-        // No profile / not adult yet → show form
+        // No profile / age not confirmed yet → show form
       }
       if (!cancelled) setReady(true);
     })();
@@ -81,8 +77,8 @@ function CompleteSignupPage() {
       setError("Please accept the terms and privacy policy.");
       return;
     }
-    if (!birthDate || !isAdult(birthDate)) {
-      setError("You must be 18 or older to use Snitch.");
+    if (!birthDate || !meetsMinimumAge(birthDate)) {
+      setError("You must be 13 or older to use Snitch.");
       return;
     }
     setBusy(true);
@@ -107,7 +103,7 @@ function CompleteSignupPage() {
 
       if (body?.rejected || res.status === 403) {
         await supabase.auth.signOut({ scope: "global" }).catch(() => undefined);
-        throw new Error(body?.error ?? "You must be 18 or older to use Snitch.");
+        throw new Error(body?.error ?? "You must be 13 or older to use Snitch.");
       }
       if (!res.ok || !body?.ok) {
         throw new Error(body?.error ?? "Could not confirm age.");
@@ -140,7 +136,7 @@ function CompleteSignupPage() {
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-8">
         <h1 className="text-3xl">One more step</h1>
         <p className="text-sm text-muted-foreground">
-          Confirm you are 18 or older to continue. We only keep a yes or no, not your birth date.
+          Confirm you are 13 or older to continue. We only keep a yes or no, not your birth date.
         </p>
         <div className="space-y-2">
           <Label htmlFor="dob">Date of birth</Label>

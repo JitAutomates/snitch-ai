@@ -1,4 +1,5 @@
 # Current task
+- [ ] Update age verification and related notices to 13+, including server checks and regression tests.
 - [ ] Enforce durable server-side brief and profile timeouts, update Premium features, and verify rules.
 - [x] Add Free-plan blur for news, pricing and brief history; regeneration and Billing destinations verified with plan interaction tests. Hosted signed-in checks unavailable for external Supabase.
 - [x] Fix current build blockers; automatic build passes, all 25 brief/routing checks pass, and public pages open without errors.

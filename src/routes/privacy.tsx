@@ -44,7 +44,7 @@ function PrivacyPage() {
             <h1 className="text-3xl tracking-tight text-foreground md:text-4xl">
               Privacy Policy
             </h1>
-            <p className="mt-2 text-sm">Last updated: 9 November 2026</p>
+            <p className="mt-2 text-sm">Last updated: 3 December 2026</p>
             <p className="mt-4">
               This Privacy Policy describes Our policies and procedures on the
               collection, use, and disclosure of Your information when You use the
@@ -161,9 +161,9 @@ function PrivacyPage() {
                 password)
               </li>
               <li>
-                Date of birth (used only to verify that You are 18 or older at
+                Date of birth (used only to verify that You are 13 or older at
                 sign-up; We aim not to retain the full date longer than needed for
-                that check, and may keep only an adult/yes flag)
+                that check, and may keep only an age-verified yes/no flag)
               </li>
               <li>
                 Company profile fields You submit for the Service, such as industry,
@@ -396,13 +396,13 @@ function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl text-foreground">9. Service is for adults only</h2>
+            <h2 className="text-xl text-foreground">9. Minimum age of 13</h2>
             <p>
               The Service is intended only for users aged{" "}
-              <strong className="text-foreground">18 and over</strong>, as stated in
+              <strong className="text-foreground">13 and over</strong>, as stated in
               Our Terms and Conditions. We do not knowingly collect Personal Data
-              from individuals under 18. If You believe We have collected data from
-              someone under 18, contact Us and We will take appropriate steps to
+              from individuals under 13. If You believe We have collected data from
+              someone under 13, contact Us and We will take appropriate steps to
               delete it.
             </p>
           </section>

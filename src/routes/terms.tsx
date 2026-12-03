@@ -44,7 +44,7 @@ function TermsPage() {
             <h1 className="text-3xl tracking-tight text-foreground md:text-4xl">
               Terms and Conditions
             </h1>
-            <p className="mt-2 text-sm">Last updated: 9 November 2026</p>
+            <p className="mt-2 text-sm">Last updated: 3 December 2026</p>
             <p className="mt-4">
               Please read these Terms and Conditions carefully before using
               Snitch.
@@ -146,8 +146,8 @@ function TermsPage() {
               access the Service.
             </p>
             <p>
-              You represent that You are at least 18 years old. The Company does
-              not permit those under 18 to use the Service.
+              You represent that You are at least 13 years old. The Company does
+              not permit those under 13 to use the Service.
             </p>
             <p>
               Your access to and use of the Service is also conditioned on Your

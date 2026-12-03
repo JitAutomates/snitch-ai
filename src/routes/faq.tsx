@@ -50,8 +50,8 @@ const FAQS: FaqItem[] = [
     a: "Peers are matched from your onboarding answers (industry, region, scale, sales band). Briefs and news are AI-assisted summaries of public information. Treat them as a research aid, not legal, financial, or investment advice. Always verify important decisions with primary sources.",
   },
   {
-    q: "Why must I confirm I am 18 or older?",
-    a: "Snitch is for adults. We store only a yes/no adult flag, not your full date of birth, after confirmation.",
+    q: "Why must I confirm I am 13 or older?",
+    a: "Snitch is for users aged 13 and over. We store only a yes/no age-verification flag, not your full date of birth, after confirmation.",
   },
   {
     q: "How do I reset my password?",
