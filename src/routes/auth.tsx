@@ -101,7 +101,8 @@ function AuthPage() {
     setFormError(null);
     setBusy(true);
     try {
-            if (mode === "signup") {
+      if (mode === "signup") {
+        if (!meetsMinimumAge(birthDate)) throw new Error(AGE_GATE_MESSAGE);
         if (!meetsMinimumAge(birthDate)) throw new Error("You must be 13 or older to use Snitch.");
         if (!agree) throw new Error("Please accept the terms and privacy policy.");
         const res = await fetch("/api/auth/signup", {
