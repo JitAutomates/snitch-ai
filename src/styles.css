@@ -35,6 +35,8 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-emphasis: var(--emphasis);
+  --color-premium-gate: var(--premium-gate);
+  --color-premium-gate-flash: var(--premium-gate-flash);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -73,6 +75,8 @@
   --ring: oklch(0.75 0.12 240);
   --link: oklch(0.75 0.12 240);
   --emphasis: var(--foreground);
+  --premium-gate: oklch(0.79 0.13 85);
+  --premium-gate-flash: oklch(0.65 0.23 25);
   --chart-1: oklch(0.75 0.12 240);
   --chart-2: oklch(0.78 0.14 150);
   --chart-3: oklch(0.8 0.14 80);
@@ -108,6 +112,7 @@
   --ring: oklch(0.48 0.1 160);
   --link: oklch(0.45 0.1 160);
   --destructive: oklch(0.5 0.18 25);
+  --premium-gate: oklch(0.56 0.11 80);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -122,6 +127,25 @@
 html[data-font-size="small"] { font-size: 14px; }
 html[data-font-size="medium"] { font-size: 16px; }
 html[data-font-size="large"] { font-size: 18px; }
+
+.plan-gate-decoration {
+  color: var(--premium-gate);
+  border-color: currentColor;
+}
+.plan-gate[data-flashing="true"] .plan-gate-decoration {
+  color: var(--premium-gate-flash);
+  animation: plan-gate-denied 400ms ease-out;
+}
+@keyframes plan-gate-denied {
+  0%, 100% { background-color: transparent; }
+  25%, 60% { background-color: color-mix(in oklch, var(--premium-gate-flash) 20%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-gate[data-flashing="true"] .plan-gate-decoration {
+    animation: none;
+    background-color: color-mix(in oklch, var(--premium-gate-flash) 12%, transparent);
+  }
+}
 
 @layer base {
   * {
