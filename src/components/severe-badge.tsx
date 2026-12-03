@@ -15,7 +15,6 @@ export function SevereBadge({
       fill="currentColor"
       strokeWidth={1.5}
       aria-label={title}
-      title={title}
-    />
+    ><title>{title}</title></AlertTriangle>
   );
 }

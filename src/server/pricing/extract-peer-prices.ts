@@ -330,10 +330,10 @@ async function collectPeerPrices(db: SupabaseClient, userId: string) {
           };
           bag.prices = bag.prices.map((row) => ({
             ...row,
-            currency: normalizeCurrency(String(row.currency ?? "USD")),
+            currency: normalizeCurrency(String(row["currency"] ?? "USD")),
             source_url:
-              typeof row.source_url === "string" && row.source_url
-                ? row.source_url
+              typeof row["source_url"] === "string" && row["source_url"]
+                ? row["source_url"]
                 : source.url,
           }));
         }

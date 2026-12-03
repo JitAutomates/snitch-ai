@@ -44,8 +44,8 @@ async function patch({ request }: { request: Request }) {
   if (!parsed.success) return json({ error: "Invalid profile payload" }, 400);
 
   const payload: Record<string, unknown> = { ...parsed.data };
-  if ("display_name" in payload && payload.display_name === "") {
-    payload.display_name = null;
+  if ("display_name" in payload && payload["display_name"] === "") {
+    payload["display_name"] = null;
   }
 
   const { data, error } = await auth.db

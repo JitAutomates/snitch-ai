@@ -90,7 +90,7 @@ async function post({ request }: { request: Request }) {
             : session.subscription?.id;
         if (subId) {
           const subscription = await stripe.subscriptions.retrieve(subId);
-          await applySubscription(db, { userId, customerId, subscription });
+          await applySubscription(db, { userId, customerId: customerId ?? null, subscription });
         }
         break;
       }

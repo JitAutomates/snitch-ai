@@ -62,6 +62,8 @@ function AuthPage() {
     let cancelled = false;
 
     async function routeUser() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
       const payload = await authFetch("/api/me/profile");
       const profile = payload.profile as {
         is_adult?: boolean;
