@@ -24,16 +24,21 @@ async function get({ request }: { request: Request }) {
   const { data, error } = await auth.db
     .from("profiles")
     .select(
-      "display_name, industry, product, region, scale, sales_volume, email_opt_in, onboarded, plan, plan_renews_at, is_adult, age_verified",
+      "display_name, industry, product, region, scale, sales_volume, email_opt_in, onboarded, plan, plan_renews_at, is_adult, age_verified, stripe_subscription_id, trial_started_at",
     )
     .eq("id", auth.user.id)
     .maybeSingle();
   if (error) return json({ error: "Could not load profile" }, 502);
+
+  const { getPlanDetails } = await import("@/server/require-user");
+  const details = await getPlanDetails(auth.db, auth.user.id);
+
   return json({
     profile: data,
-    plan: data?.plan === "premium" ? "premium" : "free",
-    premium: data?.plan === "premium",
-    renewsAt: data?.plan_renews_at ?? null,
+    plan: details.plan,
+    premium: details.plan === "premium",
+    isTrial: details.isTrial,
+    renewsAt: details.renewsAt,
   });
 }
 
