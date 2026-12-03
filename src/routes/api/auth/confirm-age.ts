@@ -55,6 +55,14 @@ async function post({ request }: { request: Request }) {
         403,
       );
     }
+    try {
+      const { grantCardFreeTrial } = await import("@/server/trial");
+      await grantCardFreeTrial(db, userId);
+    } catch (e) {
+      console.error("[auth/confirm-age] trial grant", e);
+    }
+
+    return json({ ok: true });
 
     const displayName =
       (userData.user.user_metadata?.["full_name"] as string | undefined) ??
