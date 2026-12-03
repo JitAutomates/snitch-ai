@@ -58,9 +58,6 @@ function Index() {
                 Start free
               </Link>
             </Button>
-            <p className="text-sm text-muted-foreground">
-              Free plan: 1 monitor and weekly briefs. No card required.
-            </p>
           </div>
         </section>
 
@@ -103,16 +100,6 @@ function Index() {
           </Button>
         </section>
       </main>
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        Snitch. For users aged 18 and over.{" "}
-        <Link to="/terms" className="underline-offset-4 hover:underline">
-          Terms and Conditions
-        </Link>
-        <span className="mx-2">·</span>
-        <Link to="/privacy" className="underline-offset-4 hover:underline">
-          Privacy Policy
-        </Link>
-      </footer>
       <footer className="border-t py-8 text-center text-sm text-muted-foreground">
         <Link to="/faq" className="underline-offset-4 hover:underline">
           FAQ
