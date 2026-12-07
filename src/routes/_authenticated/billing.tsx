@@ -77,7 +77,7 @@ function formatCountdown(targetIso: string, now: number): string {
 function Billing() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { premium, renewsAt, loading, reload } = usePlan();
+  const { premium, renewsAt, isTrial, loading: planLoading, reload } = usePlan();
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
 
