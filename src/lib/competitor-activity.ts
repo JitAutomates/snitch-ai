@@ -13,7 +13,7 @@ export const ACTIVITY_CATEGORIES = [
 ] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
-export const ACTIVITY_PEER_LIMIT = 10;
+export const ACTIVITY_PEER_LIMIT = 13;
 export const ACTIVITY_MAX_EVENTS_PER_PEER = 4;
 /** A "running" marker older than this is treated as dead (crashed / timed out). */
 export const STALE_RUN_MS = 15 * 60 * 1000;

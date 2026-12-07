@@ -6,8 +6,10 @@ import {
   ExtractedPrices,
   PRICING_PEER_LIMIT,
   publicCompanyUrl,
+  isBlockedCompanyHost,
   sameCompanyOrigin,
 } from "@/lib/peer-pricing";
+import { loadWorkflowCompetitors } from "@/lib/competitors.server";
 
 const Peers = z
   .array(
@@ -18,26 +20,6 @@ const Peers = z
     }),
   )
   .max(PRICING_PEER_LIMIT);
-
-const BLOCKED_HOST_PARTS = [
-  "linkedin.com",
-  "facebook.com",
-  "twitter.com",
-  "x.com",
-  "instagram.com",
-  "youtube.com",
-  "crunchbase.com",
-  "glassdoor.com",
-];
-
-function isBlockedHost(href: string): boolean {
-  try {
-    const host = new URL(href).hostname.toLowerCase();
-    return BLOCKED_HOST_PARTS.some((p) => host === p || host.endsWith(`.${p}`));
-  } catch {
-    return true;
-  }
-}
 
 /** Homepage + common pricing paths, same origin, de-duped. */
 function pricingCandidateUrls(companyUrl: string): string[] {
@@ -51,7 +33,7 @@ function pricingCandidateUrls(companyUrl: string): string[] {
     try {
       const href = path === "" ? base : new URL(path, origin).href;
       const safe = publicCompanyUrl(href);
-      if (!safe || isBlockedHost(safe) || seen.has(safe)) continue;
+      if (!safe || isBlockedCompanyHost(safe) || seen.has(safe)) continue;
       seen.add(safe);
       out.push(safe);
     } catch {
@@ -135,12 +117,7 @@ export const extractPeerPrices = createServerOnlyFn(async (userId: string) => {
 });
 
 async function collectPeerPrices(db: SupabaseClient, userId: string) {
-  const { data, error } = await db
-    .from("competitors")
-    .select("id, name, company_url")
-    .eq("user_id", userId)
-    .order("rank", { ascending: true })
-    .limit(PRICING_PEER_LIMIT);
+  const { data, error } = await loadWorkflowCompetitors(db, userId);
 
   if (error) throw new Error("Could not load competitor websites");
 
@@ -182,7 +159,7 @@ async function collectPeerPrices(db: SupabaseClient, userId: string) {
   for (const peer of peers) {
     try {
       const companyUrl = publicCompanyUrl(peer.company_url);
-      if (!companyUrl || isBlockedHost(companyUrl)) {
+      if (!companyUrl || isBlockedCompanyHost(companyUrl)) {
         skipped++;
         failures.push(
           `${peer.name}: skipped (no usable product site URL)`,

@@ -34,6 +34,7 @@ import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
 import { Route as ApiBriefsGenerateRouteImport } from './routes/api/briefs/generate'
 import { Route as ApiBriefsListRouteImport } from './routes/api/briefs/list'
 import { Route as ApiBriefsPinRouteImport } from './routes/api/briefs/pin'
+import { Route as ApiCompetitorsManualRouteImport } from './routes/api/competitors/manual'
 import { Route as ApiCronTrialLifecycleRouteImport } from './routes/api/cron/trial-lifecycle'
 import { Route as ApiDataCompetitorsRouteImport } from './routes/api/data/competitors'
 import { Route as ApiDataDashboardRouteImport } from './routes/api/data/dashboard'
@@ -174,6 +175,11 @@ const ApiBriefsPinRoute = ApiBriefsPinRouteImport.update({
   path: '/api/briefs/pin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCompetitorsManualRoute = ApiCompetitorsManualRouteImport.update({
+  id: '/api/competitors/manual',
+  path: '/api/competitors/manual',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronTrialLifecycleRoute = ApiCronTrialLifecycleRouteImport.update({
   id: '/api/cron/trial-lifecycle',
   path: '/api/cron/trial-lifecycle',
@@ -270,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
   '/api/briefs/list': typeof ApiBriefsListRoute
   '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/competitors/manual': typeof ApiCompetitorsManualRoute
   '/api/cron/trial-lifecycle': typeof ApiCronTrialLifecycleRoute
   '/api/data/competitors': typeof ApiDataCompetitorsRoute
   '/api/data/dashboard': typeof ApiDataDashboardRoute
@@ -310,6 +317,7 @@ export interface FileRoutesByTo {
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
   '/api/briefs/list': typeof ApiBriefsListRoute
   '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/competitors/manual': typeof ApiCompetitorsManualRoute
   '/api/cron/trial-lifecycle': typeof ApiCronTrialLifecycleRoute
   '/api/data/competitors': typeof ApiDataCompetitorsRoute
   '/api/data/dashboard': typeof ApiDataDashboardRoute
@@ -352,6 +360,7 @@ export interface FileRoutesById {
   '/api/briefs/generate': typeof ApiBriefsGenerateRoute
   '/api/briefs/list': typeof ApiBriefsListRoute
   '/api/briefs/pin': typeof ApiBriefsPinRoute
+  '/api/competitors/manual': typeof ApiCompetitorsManualRoute
   '/api/cron/trial-lifecycle': typeof ApiCronTrialLifecycleRoute
   '/api/data/competitors': typeof ApiDataCompetitorsRoute
   '/api/data/dashboard': typeof ApiDataDashboardRoute
@@ -394,6 +403,7 @@ export interface FileRouteTypes {
     | '/api/briefs/generate'
     | '/api/briefs/list'
     | '/api/briefs/pin'
+    | '/api/competitors/manual'
     | '/api/cron/trial-lifecycle'
     | '/api/data/competitors'
     | '/api/data/dashboard'
@@ -434,6 +444,7 @@ export interface FileRouteTypes {
     | '/api/briefs/generate'
     | '/api/briefs/list'
     | '/api/briefs/pin'
+    | '/api/competitors/manual'
     | '/api/cron/trial-lifecycle'
     | '/api/data/competitors'
     | '/api/data/dashboard'
@@ -475,6 +486,7 @@ export interface FileRouteTypes {
     | '/api/briefs/generate'
     | '/api/briefs/list'
     | '/api/briefs/pin'
+    | '/api/competitors/manual'
     | '/api/cron/trial-lifecycle'
     | '/api/data/competitors'
     | '/api/data/dashboard'
@@ -509,6 +521,7 @@ export interface RootRouteChildren {
   ApiBriefsGenerateRoute: typeof ApiBriefsGenerateRoute
   ApiBriefsListRoute: typeof ApiBriefsListRoute
   ApiBriefsPinRoute: typeof ApiBriefsPinRoute
+  ApiCompetitorsManualRoute: typeof ApiCompetitorsManualRoute
   ApiCronTrialLifecycleRoute: typeof ApiCronTrialLifecycleRoute
   ApiDataCompetitorsRoute: typeof ApiDataCompetitorsRoute
   ApiDataDashboardRoute: typeof ApiDataDashboardRoute
@@ -702,6 +715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBriefsPinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/competitors/manual': {
+      id: '/api/competitors/manual'
+      path: '/api/competitors/manual'
+      fullPath: '/api/competitors/manual'
+      preLoaderRoute: typeof ApiCompetitorsManualRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/trial-lifecycle': {
       id: '/api/cron/trial-lifecycle'
       path: '/api/cron/trial-lifecycle'
@@ -846,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBriefsGenerateRoute: ApiBriefsGenerateRoute,
   ApiBriefsListRoute: ApiBriefsListRoute,
   ApiBriefsPinRoute: ApiBriefsPinRoute,
+  ApiCompetitorsManualRoute: ApiCompetitorsManualRoute,
   ApiCronTrialLifecycleRoute: ApiCronTrialLifecycleRoute,
   ApiDataCompetitorsRoute: ApiDataCompetitorsRoute,
   ApiDataDashboardRoute: ApiDataDashboardRoute,

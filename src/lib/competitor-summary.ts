@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Browser-safe helpers for weekly competitor summaries. No provider calls here. */
 
-export const SUMMARY_PEER_LIMIT = 10;
+export const SUMMARY_PEER_LIMIT = 13;
 export const SUMMARY_MAX_CHARS = 420;
 
 /** Monday (UTC) of the week containing `date`, as YYYY-MM-DD. */

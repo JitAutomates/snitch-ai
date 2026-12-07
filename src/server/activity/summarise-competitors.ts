@@ -2,6 +2,7 @@ import { createServerOnlyFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { publicCompanyUrl } from "@/lib/peer-pricing";
+import { loadWorkflowCompetitors } from "@/lib/competitors.server";
 import {
   cleanSummary,
   ExtractedSummary,
@@ -20,12 +21,7 @@ export const summarizeCompetitors = createServerOnlyFn(async (userId: string) =>
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as SupabaseClient;
 
-  const { data, error } = await db
-    .from("competitors")
-    .select("id, name, company_url")
-    .eq("user_id", userId)
-    .order("rank", { ascending: true })
-    .limit(SUMMARY_PEER_LIMIT);
+  const { data, error } = await loadWorkflowCompetitors(db, userId);
   if (error) throw new Error("Could not load competitors");
   const peers = Peers.parse(data ?? []);
 

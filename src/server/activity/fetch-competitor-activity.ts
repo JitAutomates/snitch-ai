@@ -2,6 +2,7 @@ import { createServerOnlyFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { publicCompanyUrl } from "@/lib/peer-pricing";
+import { loadWorkflowCompetitors } from "@/lib/competitors.server";
 import {
   ACTIVITY_CATEGORIES,
   ACTIVITY_MAX_EVENTS_PER_PEER,
@@ -26,7 +27,7 @@ type TavilyResult = { title?: string; url?: string; content?: string; published_
 
 /** Only the activity API route may import this. Uses Tavily (search) + the existing LLM_* settings. */
 export const fetchCompetitorActivity = createServerOnlyFn(
-  async (userId: string, opts: { minIntervalMs?: number } = {}) => {
+  async (userId: string, opts: { minIntervalMs?: number; competitorId?: string } = {}) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as SupabaseClient;
 
@@ -63,7 +64,7 @@ export const fetchCompetitorActivity = createServerOnlyFn(
     const runId = (runRow as { id?: string } | null)?.id;
     let failed = true;
     try {
-      const result = await collect(db, userId);
+      const result = await collect(db, userId, opts.competitorId);
       failed = false;
       return { ...result, throttled: false };
     } finally {
@@ -77,15 +78,10 @@ export const fetchCompetitorActivity = createServerOnlyFn(
   },
 );
 
-async function collect(db: SupabaseClient, userId: string) {
-  const { data, error } = await db
-    .from("competitors")
-    .select("id, name, company_url")
-    .eq("user_id", userId)
-    .order("rank", { ascending: true })
-    .limit(ACTIVITY_PEER_LIMIT);
+async function collect(db: SupabaseClient, userId: string, competitorId?: string) {
+  const { data, error } = await loadWorkflowCompetitors(db, userId);
   if (error) throw new Error("Could not load competitors");
-  const peers = Peers.parse(data ?? []);
+  const peers = Peers.parse(data ?? []).filter((peer) => !competitorId || peer.id === competitorId);
 
   const tavilyKey = process.env["TAVILY_API_KEY"];
   const llmKey = process.env["LLM_API_KEY"] ?? process.env["OPENAI_API_KEY"];

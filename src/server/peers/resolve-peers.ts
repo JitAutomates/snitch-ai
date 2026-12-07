@@ -106,12 +106,13 @@ export const resolvePeersWithExa = createServerOnlyFn(async function resolvePeer
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as import("@supabase/supabase-js").SupabaseClient;
 
-  // Replace previous peer set for this user
-  const { error: deleteError } = await db.from("competitors").delete().eq("user_id", userId);
+  // Replace automatic peers only. Manual competitors and their IDs/history survive.
+  const { error: deleteError } = await db.from("competitors").delete().eq("user_id", userId).eq("source", "exa");
   if (deleteError) throw new Error("Could not replace competitors");
 
   if (peers.length) {
-    const { error: insertError } = await db.from("competitors").insert(
+    // A saved manual URL wins over an automatic match, even during a concurrent add.
+    const { error: insertError } = await db.from("competitors").upsert(
       peers.map((p) => ({
         user_id: userId,
         name: p.name,
@@ -123,6 +124,7 @@ export const resolvePeersWithExa = createServerOnlyFn(async function resolvePeer
         source: "exa",
         resolved_at: new Date().toISOString(),
       })),
+      { onConflict: "user_id,company_url", ignoreDuplicates: true },
     );
     if (insertError) throw new Error("Could not save competitors");
   }

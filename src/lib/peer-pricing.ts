@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-export const PRICING_PEER_LIMIT = 10;
+export const PRICING_PEER_LIMIT = 13;
+const BLOCKED_COMPANY_HOSTS = ["linkedin.com", "facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "crunchbase.com", "glassdoor.com"];
+export function isBlockedCompanyHost(value: string): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase().replace(/\.$/, "");
+    return BLOCKED_COMPANY_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
+  } catch { return true; }
+}
 export function publicCompanyUrl(value: string | null): string | null {
   if (!value) return null;
   try {

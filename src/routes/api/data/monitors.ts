@@ -13,7 +13,7 @@ async function get({ request }: { request: Request }) {
 
   const peersRes = await auth.db
     .from("competitors")
-    .select("id, name, company_url, scale, sales_estimate, rank, resolved_at")
+    .select("id, name, company_url, scale, sales_estimate, rank, resolved_at, source")
     .eq("user_id", uid)
     .order("rank", { ascending: true });
 
