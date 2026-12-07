@@ -1,0 +1,32 @@
+name: Trial lifecycle (remind + expire)
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 09:00 HKT
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trial lifecycle
+        env:
+          APP_URL: ${{ secrets.SNITCH_APP_URL }}
+          CRON_SECRET: ${{ secrets.NEWS_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APP_URL:-}" ] || [ -z "${CRON_SECRET:-}" ]; then
+            echo "Missing SNITCH_APP_URL or NEWS_CRON_SECRET"
+            exit 1
+          fi
+          BASE="${APP_URL%/}"
+          code=$(curl -sS -o /tmp/trial-out.json -w "%{http_code}" \
+            -X POST "${BASE}/api/cron/trial-lifecycle" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json")
+          cat /tmp/trial-out.json || true
+          echo
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            echo "HTTP $code"
+            exit 1
+          fi
