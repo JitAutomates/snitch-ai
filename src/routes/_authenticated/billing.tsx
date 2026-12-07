@@ -297,49 +297,50 @@ function Billing() {
 
                     <div className="mt-8 space-y-3">
                     {premium ? (
-                      <>
-                        <div className="rounded-xl border border-[#d4af37]/30 bg-background/50 px-4 py-3 text-center">
-                          <p className="text-xs text-muted-foreground">
-                            Next renewal in
-                          </p>
-                          <p className="mt-1 text-lg tracking-tight text-[#d4af37]">
-                            {countdown || "—"}
-                          </p>
-                          {renewsAt && (
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {new Date(renewsAt).toLocaleString("en-HK", {
-                                dateStyle: "medium",
-                                timeStyle: "short",
-                              })}
-                            </p>
-                          )}
-                        </div>
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          disabled={busy}
-                          onClick={() => void openPortal()}
-                        >
-                          {busy ? "Opening…" : "Manage subscription"}
-                        </Button>
-                        <p className="text-center text-xs text-muted-foreground">
-                          Cancel or update payment method in the Stripe customer portal.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <Button
-                          className="w-full"
-                          disabled={busy}
-                          onClick={() => void startCheckout()}
-                        >
-                          {busy ? "Redirecting…" : "Upgrade to Premium — HK$80/mo"}
-                        </Button>
-                        <p className="text-center text-xs text-muted-foreground">
-                          Secure checkout via Stripe. Subscription renews monthly until you cancel.
-                        </p>
-                      </>
-                    )}
+  <>
+    <div className="rounded-xl border border-[#d4af37]/30 bg-background/50 px-4 py-3 text-center">
+      <p className="text-xs text-muted-foreground">
+        {isTrial ? "Free trial ends in" : "Next renewal in"}
+      </p>
+      <p className="mt-1 text-lg tracking-tight text-[#d4af37]">
+        {countdown || "—"}
+      </p>
+      {renewsAt && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {new Date(renewsAt).toLocaleString("en-HK", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+        </p>
+      )}
+      {isTrial && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          5-day Premium trial · no card required. Upgrade to keep access after the trial.
+        </p>
+      )}
+    </div>
+    {isTrial ? (
+      <Button
+        className="w-full"
+        disabled={busy}
+        onClick={() => void startCheckout()}
+      >
+        {busy ? "Redirecting…" : "Upgrade to keep Premium — HK$80/mo"}
+      </Button>
+    ) : (
+      <Button
+        variant="secondary"
+        className="w-full"
+        disabled={busy}
+        onClick={() => void openPortal()}
+      >
+        {busy ? "Opening…" : "Manage subscription"}
+      </Button>
+    )}
+  </>
+) : (
+  /* existing free upgrade button */
+)}
                   </div>
                 </div>
               </div>
