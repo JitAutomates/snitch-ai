@@ -15,6 +15,6 @@ describe("Free plan displays", () => {
     expect(planDisplayAccess(true).canRegenerateBrief).toBe(true);
   });
   it("does not unlock areas while the plan is loading", () => {
-    expect(planDisplayAccess(true, true)).toEqual({ monitorsBlurred: true, briefHistoryBlurred: true, canRegenerateBrief: false });
+    expect(planDisplayAccess(true, true)).toEqual({ monitorsBlurred: true, briefHistoryBlurred: true, canRegenerateBrief: false, canPinBrief: false, pinnedBriefsBlurred: true });
   });
 });

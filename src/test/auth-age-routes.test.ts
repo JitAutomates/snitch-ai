@@ -3,13 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   signup: vi.fn(), getUser: vi.fn(), from: vi.fn(), update: vi.fn(),
-  deleteUser: vi.fn(), updateUser: vi.fn(),
+  deleteUser: vi.fn(), updateUser: vi.fn(), grantTrial: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: { signUp: mocks.signup, getUser: mocks.getUser } }),
 }));
-vi.mock("@/server/password-policy", () => ({ isPasswordLeaked: async () => false }));
+vi.mock("@/server/password-policy", () => ({
+  isPasswordLeaked: async () => false,
+  LEAKED_PASSWORD_MESSAGE: "Choose a different password.",
+}));
+vi.mock("@/server/trial", () => ({ grantCardFreeTrial: mocks.grantTrial }));
 vi.mock("@/server/auth-rate-limit", () => ({
   clientIp: () => "test", hashIp: () => "test-hash", countRecent: async () => 0,
   recordEvent: async () => undefined, SIGNUP_LIMIT: 10,
@@ -50,6 +54,7 @@ beforeEach(() => {
     delete: () => ({ eq: async () => ({ error: null }) }),
   });
   mocks.updateUser.mockResolvedValue({ error: null });
+  mocks.grantTrial.mockResolvedValue({ granted: true, endsAt: null });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
@@ -66,11 +71,19 @@ describe("server minimum age", () => {
   it("age confirmation accepts the 13th birthday and saves verification", async () => {
     expect((await submit(confirm, "2013-12-03", false)).status).toBe(200);
     expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ is_adult: true, age_verified: true }));
+    expect(mocks.updateUser).toHaveBeenCalledWith(userId, {
+      user_metadata: { is_adult: true, age_verified: true },
+    });
+    expect(mocks.grantTrial).toHaveBeenCalledOnce();
+    expect(mocks.updateUser.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.grantTrial.mock.invocationCallOrder[0] ?? 0,
+    );
     expect(mocks.deleteUser).not.toHaveBeenCalled();
   });
   it("age confirmation still rejects under-13 users", async () => {
     expect((await submit(confirm, "2013-12-04", false)).status).toBe(403);
     expect(mocks.update).not.toHaveBeenCalled();
     expect(mocks.deleteUser).toHaveBeenCalledWith(userId);
+    expect(mocks.grantTrial).not.toHaveBeenCalled();
   });
 });

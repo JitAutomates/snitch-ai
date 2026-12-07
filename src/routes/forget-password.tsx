@@ -10,6 +10,10 @@ export const Route = createFileRoute("/forget-password")({
     meta: [
       { title: "Forgot password | Snitch" },
       { name: "description", content: "Reset your Snitch password with an email code." },
+      { property: "og:title", content: "Forgot password | Snitch" },
+      { property: "og:description", content: "Reset your Snitch password with an email code." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

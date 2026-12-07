@@ -1,4 +1,5 @@
 # Current task
+- [x] Fix the latest Billing syntax and plan-loading errors and unreachable age-confirmation code; automatic build passes, 15 checks pass, and landing/sign-in open without errors.
 - [ ] Update age verification and related notices to 13+, including server checks and regression tests.
 - [ ] Enforce durable server-side brief and profile timeouts, update Premium features, and verify rules.
 - [x] Add Free-plan blur for news, pricing and brief history; regeneration and Billing destinations verified with plan interaction tests. Hosted signed-in checks unavailable for external Supabase.

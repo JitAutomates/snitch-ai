@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   LayoutDashboard,
   Radar,
@@ -229,7 +228,7 @@ function Billing() {
               </p>
             </div>
 
-            {loading ? (
+            {planLoading ? (
               <p className="text-sm text-muted-foreground">Loading plan…</p>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -339,7 +338,18 @@ function Billing() {
     )}
   </>
 ) : (
-  /* existing free upgrade button */
+  <>
+    <Button
+      className="w-full"
+      disabled={busy}
+      onClick={() => void startCheckout()}
+    >
+      {busy ? "Redirecting…" : "Upgrade to Premium"}
+    </Button>
+    <p className="text-center text-xs text-muted-foreground">
+      Renews at HK$80/month until cancelled. Manage or cancel your subscription anytime.
+    </p>
+  </>
 )}
                   </div>
                 </div>
