@@ -6,7 +6,7 @@ const price = (amount: number | null, confidence: 'high' | 'low' = 'high', sourc
   amount, confidence, source_url, currency, plan_label: 'Starter', amount_display: amount === null ? 'Contact sales' : `$${amount}/month`,
 });
 describe('peer pricing rules', () => {
-  it('limits collection to ten peers', () => { expect(PRICING_PEER_LIMIT).toBe(10); });
+  it('allows ten automatic and three extra peers', () => { expect(PRICING_PEER_LIMIT).toBe(13); });
   it('chooses the cheapest explicit monthly price with high confidence', () => {
     expect(chooseEntryPrice([price(49), price(19), price(5, 'low')], url)?.amount).toBe(19);
   });

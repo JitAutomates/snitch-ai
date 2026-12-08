@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn(), eq: vi.fn(), order: vi.fn(), limit: vi.fn(), insert: vi.fn(), update: vi.fn(), updateEq: vi.fn(), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn(), eq: vi.fn(), neq: vi.fn(), not: vi.fn(), order: vi.fn(), limit: vi.fn(), insert: vi.fn(), update: vi.fn(), updateEq: vi.fn(), fetch: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ createServerOnlyFn: (fn: unknown) => fn }));
 vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { from: mocks.from } }));
 import { extractPeerPrices } from '@/server/pricing/extract-peer-prices';
@@ -12,9 +12,11 @@ beforeEach(() => {
   vi.stubEnv('LLM_BASE_URL', 'https://llm.example.com/v1');
   vi.stubGlobal('fetch', mocks.fetch);
   mocks.from.mockReturnValue({ select: mocks.select, insert: mocks.insert, update: mocks.update });
-  mocks.select.mockReturnValue({ eq: mocks.eq }); mocks.eq.mockReturnValue({ order: mocks.order });
+  mocks.select.mockReturnValue({ eq: mocks.eq }); mocks.eq.mockReturnValue({ eq: mocks.eq, order: mocks.order, neq: mocks.neq, not: mocks.not });
+  mocks.neq.mockReturnValue({ order: mocks.order });
+  mocks.not.mockReturnValue({ order: mocks.order });
   mocks.order.mockReturnValue({ limit: mocks.limit });
-  mocks.limit.mockResolvedValue({ data: [peer, { ...peer, company_url: null }], error: null });
+  mocks.limit.mockImplementation((limit: number) => Promise.resolve({ data: limit === 10 ? [peer, { ...peer, company_url: null }] : [], error: null }));
   // Thenable so `await insert(row)` works, with .select().single() for the run marker.
   mocks.insert.mockReturnValue({
     select: () => ({ single: async () => ({ data: { id: 'run-1' }, error: null }) }),
@@ -27,10 +29,12 @@ beforeEach(() => {
 });
 describe('website-only pricing extraction', () => {
   it('loads ten ranked peers owned by the user, requests only their URL and appends one cheapest observation', async () => {
-    expect(await extractPeerPrices(id)).toEqual({ updated: 1, skipped: 1, failures: [] });
+    expect(await extractPeerPrices(id)).toEqual({ updated: 1, skipped: 1, failures: ['Example: skipped (no usable product site URL)'] });
     expect(mocks.eq).toHaveBeenCalledWith('user_id', id);
     expect(mocks.order).toHaveBeenCalledWith('rank', { ascending: true });
     expect(mocks.limit).toHaveBeenCalledWith(10);
+    expect(mocks.limit).toHaveBeenCalledWith(3);
+    expect(mocks.eq).toHaveBeenCalledWith('source', 'manual');
     const firstCall = mocks.fetch.mock.calls[0] as [string, RequestInit];
     expect(firstCall[0]).toBe('https://api.tavily.com/extract');
     expect(JSON.parse(String(firstCall[1].body)).urls).toEqual([peer.company_url]);

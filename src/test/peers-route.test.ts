@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   resolve: vi.fn(), getUser: vi.fn(), createClient: vi.fn(), cron: vi.fn(),
-  from: vi.fn(), select: vi.fn(), eq: vi.fn(), or: vi.fn(),
+  from: vi.fn(), select: vi.fn(), eq: vi.fn(), or: vi.fn(), single: vi.fn(), profileFrom: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
@@ -25,7 +25,10 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_URL", "https://test.invalid");
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-publishable");
   vi.stubEnv("PEER_MONTHLY_CRON_SECRET", "test-cron-only");
-  mocks.createClient.mockReturnValue({ auth: { getUser: mocks.getUser } });
+  mocks.createClient.mockReturnValue({ auth: { getUser: mocks.getUser }, from: mocks.profileFrom });
+  const profileChain = { select: () => profileChain, eq: () => profileChain, single: mocks.single };
+  mocks.profileFrom.mockReturnValue(profileChain);
+  mocks.single.mockResolvedValue({ data: metadata, error: null });
   mocks.getUser.mockResolvedValue({ data: { user: { id, user_metadata: metadata } }, error: null });
   mocks.resolve.mockResolvedValue({ peers: [] });
   mocks.cron.mockResolvedValue(new Response("Unauthorized", { status: 401 }));
@@ -65,7 +68,7 @@ describe("peer resolver authentication rules", () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
   it("rejects incomplete metadata before provider access", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: { id, user_metadata: {} } }, error: null });
+    mocks.single.mockResolvedValue({ data: {}, error: null });
     expect((await request({ reason: "onboarding" }, "Bearer test-user")).status).toBe(400);
     expect(mocks.resolve).not.toHaveBeenCalled();
   });

@@ -1,3 +1,10 @@
+# Current request: manual extra competitors
+- [x] Add server-only, atomic three-slot saving and apply the SQL to the connected project.
+- [x] Add Monitors list, add/remove form and existing activity refresh action; preserve Premium detail gates.
+- [ ] Test validation, ownership, limits, auto-peer preservation and workflow inclusion.
+- [ ] Verify preview/build and commit the finished feature.
+
+# Earlier task tracking (not part of this request)
 # Current task
 - [x] Fix the latest Billing syntax and plan-loading errors and unreachable age-confirmation code; automatic build passes, 15 checks pass, and landing/sign-in open without errors.
 - [ ] Update age verification and related notices to 13+, including server checks and regression tests.

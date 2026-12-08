@@ -31,7 +31,7 @@ async function handle(request: Request, method: "GET" | "POST" | "DELETE") {
       if (error) {
         if (error.message.includes("manual_competitor_limit")) return json({ error: "You can add up to 3 extra competitors. Remove one before adding another." }, 400);
         if (error.code === "23505") return json({ error: "That website is already in your competitor list." }, 400);
-        if (error.code === "PGRST202" || error.code === "42883") return json({ error: "Extra competitors are not configured yet. The owner needs to apply the manual-competitor SQL." }, 503);
+        if (error.code === "PGRST202" || error.code === "42883") return json({ error: "Extra competitors are temporarily unavailable. Try again later." }, 503);
         return json({ error: "Could not add this competitor." }, 502);
       }
       return json({ competitor: data }, 201);

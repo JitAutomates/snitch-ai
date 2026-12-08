@@ -35,6 +35,7 @@ import {
   publicCompanyUrl,
   summarizePeerPricing,
 } from "@/lib/peer-pricing";
+import { ManualCompetitors } from "@/components/manual-competitors";
 import { SevereBadge } from "@/components/severe-badge";
 import { isSevereActive } from "@/lib/severe";
 
@@ -320,6 +321,8 @@ function Monitors() {
                 </button>
               )}
             </section>
+
+            <ManualCompetitors premium={premium} onChanged={() => void loadMonitors()} />
 
             <section>
               <PlanBlur locked={access.monitorsBlurred} loading={planLoading} label="niche news">

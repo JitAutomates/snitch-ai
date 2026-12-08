@@ -5,6 +5,7 @@ import { z } from "zod";
 const Body = z
   .object({
     reason: z.enum(["onboarding", "weekly", "manual"]),
+    competitorId: z.string().uuid().optional(),
     /** weekly only: batch offset so one HTTP request never has to cover every user. */
     offset: z.number().int().min(0).max(100000).optional(),
   })
@@ -28,6 +29,9 @@ async function post({ request }: { request: Request }) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "reason must be onboarding | weekly | manual" }, { status: 400 });
+  }
+  if (parsed.data.competitorId && parsed.data.reason !== "manual") {
+    return Response.json({ error: "A competitor can only be selected for a manual refresh." }, { status: 400 });
   }
   const token = /^Bearer ([^\s,]+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!token) return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -99,7 +103,18 @@ async function post({ request }: { request: Request }) {
     const { data, error } = await client.auth.getUser(token);
     if (error || !data.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
+    if (parsed.data.competitorId) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { getPlan } = await import("@/server/require-user");
+      const db = supabaseAdmin as SupabaseClient;
+      if (await getPlan(db, data.user.id) !== "premium") return Response.json({ error: "Premium is required to refresh competitor activity." }, { status: 403 });
+      const saved = await db.from("competitors").select("id").eq("user_id", data.user.id).eq("source", "manual").eq("id", parsed.data.competitorId).maybeSingle();
+      if (saved.error) return Response.json({ error: "Could not load extra competitor." }, { status: 502 });
+      if (!saved.data) return Response.json({ error: "Extra competitor not found." }, { status: 404 });
+    }
+
     const result = await fetchCompetitorActivity(data.user.id, {
+      ...(parsed.data.competitorId ? { competitorId: parsed.data.competitorId } : {}),
       minIntervalMs: parsed.data.reason === "manual" ? MANUAL_COOLDOWN_MS : 0,
     });
     if (result.throttled) {

@@ -545,6 +545,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_manual_competitor: {
+        Args: { p_company_url: string; p_name: string; p_user_id: string }
+        Returns: {
+          company_url: string | null
+          created_at: string
+          exa_id: string | null
+          id: string
+          name: string
+          rank: number
+          resolved_at: string
+          sales_estimate: string | null
+          scale: string | null
+          source: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "competitors"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       finish_brief_generation: {
         Args: {
           p_reservation_id: string
