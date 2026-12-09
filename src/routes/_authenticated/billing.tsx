@@ -379,18 +379,26 @@ function Billing() {
     )}
   </>
 ) : (
-  <>
+  <div className="space-y-2">
     <Button
       className="w-full"
       disabled={busy}
-      onClick={() => void startCheckout()}
+      onClick={() => void startCheckout("monthly")}
     >
-      {busy ? "Redirecting…" : "Upgrade to Premium"}
+      {busy ? "Redirecting…" : "Monthly — HK$80/mo"}
+    </Button>
+    <Button
+      variant="secondary"
+      className="w-full border-[#d4af37]/40"
+      disabled={busy}
+      onClick={() => void startCheckout("yearly")}
+    >
+      {busy ? "Redirecting…" : "Yearly — HK$700/yr · save ~2 months"}
     </Button>
     <p className="text-center text-xs text-muted-foreground">
-      Renews at HK$80/month until cancelled. Manage or cancel your subscription anytime.
+      Secure Stripe checkout. Cancel anytime from Manage subscription.
     </p>
-  </>
+  </div>
 )}
                   </div>
                 </div>
