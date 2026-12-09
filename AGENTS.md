@@ -21,6 +21,7 @@
 - Brief regeneration inserts with conflict-ignore then updates only generated fields, never pinned; column-scoped SQL grants keep user edits limited to pinning and preserve concurrent pin changes.
 - Plan-gated presentation uses the shared PlanBlur wrapper and browser-safe planDisplayAccess helper; inert content and a Billing link prevent interacting with blurred controls without changing data authorization.
 - Brief generation reserves and finalizes durable database limits around provider work; profile edits use canonical public profiles guarded by a database trigger so direct requests cannot bypass cooldowns.
+- Manual brief requests check the effective server plan, and the SQL reservation checks subscription or unexpired-trial eligibility for regeneration, including onboarding retries; this prevents expired Premium labels from authorizing paid work.
 - Manual competitors use the authenticated manual API and a service-role-only, owner-locking SQL slot allocator; this enforces concurrent caps without browser writes.
 - Workflow competitor reads use separate automatic/manual bounds in competitors.server.ts, and automatic replacement deletes only Exa rows with conflict-ignore inserts; this preserves manual IDs and includes extra peers in research.
 - Automatic peer persistence is isolated in persist-auto-competitors.server.ts so preservation of manual records can be regression-tested without another provider call path.

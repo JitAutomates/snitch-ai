@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ generate: vi.fn(), getUser: vi.fn(), createClient: vi.fn(), from: vi.fn(), eq: vi.fn(), limit: vi.fn(), gt: vi.fn() }));
+const mocks = vi.hoisted(() => ({ generate: vi.fn(), getPlan: vi.fn(), getUser: vi.fn(), createClient: vi.fn(), from: vi.fn(), eq: vi.fn(), limit: vi.fn(), gt: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 vi.mock("@/server/briefs/generate-daily-brief", () => ({ generateDailyBrief: mocks.generate }));
+vi.mock("@/server/require-user", () => ({ getPlan: mocks.getPlan }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from } }));
 import { Route } from "@/routes/api/briefs/generate";
+import { effectivePlanFromRow } from "@/server/trial";
 const post = (Route as unknown as { server: { handlers: { POST: (input: { request: Request }) => Promise<Response> } } }).server.handlers.POST;
 const id = "11111111-1111-4111-8111-111111111111";
 async function request(body: unknown, token?: string) {
@@ -17,12 +19,33 @@ beforeEach(() => {
   vi.stubEnv("NEWS_CRON_SECRET", "news-cron"); vi.stubEnv("PEER_MONTHLY_CRON_SECRET", "peer-cron");
   mocks.createClient.mockReturnValue({ auth: { getUser: mocks.getUser } });
   mocks.getUser.mockResolvedValue({ data: { user: { id } }, error: null });
+  mocks.getPlan.mockResolvedValue("premium");
   mocks.generate.mockResolvedValue({ brief: { day: "2026-11-06" } });
   mocks.from.mockReturnValue({ select: () => ({ eq: mocks.eq }) });
   mocks.eq.mockReturnValue({ order: () => ({ limit: mocks.limit }) });
   mocks.limit.mockReturnValue({ gt: mocks.gt, then: (resolve: (v: unknown) => void) => resolve({ data: [{ id }], error: null }) });
 });
 describe("daily briefs authentication", () => {
+  it.each([
+    ["expired trial", { plan: "premium", plan_renews_at: "2000-01-01T00:00:00Z", stripe_subscription_id: null }, 403],
+    ["trial without expiry", { plan: "premium", plan_renews_at: null, stripe_subscription_id: null }, 403],
+    ["active trial", { plan: "premium", plan_renews_at: "2999-01-01T00:00:00Z", stripe_subscription_id: null }, 200],
+    ["subscription", { plan: "premium", plan_renews_at: null, stripe_subscription_id: "sub_active" }, 200],
+    ["Free account", { plan: "free", plan_renews_at: null, stripe_subscription_id: null }, 403],
+  ] as const)("checks effective entitlement for %s before generation", async (_name, row, status) => {
+    mocks.getPlan.mockResolvedValue(effectivePlanFromRow(row).plan);
+    const response = await request({ reason: "manual" }, "user-token");
+    expect(response.status).toBe(status);
+    expect(mocks.getPlan).toHaveBeenCalledWith(expect.anything(), id);
+    if (status === 403) expect(mocks.generate).not.toHaveBeenCalled();
+    else expect(mocks.generate).toHaveBeenCalledOnce();
+  });
+  it("keeps first onboarding generation available to Free users", async () => {
+    mocks.getPlan.mockResolvedValue("free");
+    expect((await request({ reason: "onboarding" }, "user-token")).status).toBe(200);
+    expect(mocks.getPlan).not.toHaveBeenCalled();
+    expect(mocks.generate).toHaveBeenCalledOnce();
+  });
   it.each(["onboarding", "manual", "daily"])("requires authorization for %s", async reason => {
     expect((await request({ reason })).status).toBe(401); expect(mocks.generate).not.toHaveBeenCalled();
   });

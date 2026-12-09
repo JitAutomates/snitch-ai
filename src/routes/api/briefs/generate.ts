@@ -48,6 +48,13 @@ async function post({ request }: { request: Request }) {
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, storage: undefined } });
     const { data, error } = await client.auth.getUser(token);
     if (error || !data.user) return json({ error: "Unauthorized" }, 401);
+    if (parsed.data.reason === "manual") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { getPlan } = await import("@/server/require-user");
+      if (await getPlan(supabaseAdmin as SupabaseClient, data.user.id) !== "premium") {
+        return json({ error: "Brief regeneration requires Premium." }, 403);
+      }
+    }
     const { generateDailyBrief } = await import("@/server/briefs/generate-daily-brief");
     return json({ ok: true, ...(await generateDailyBrief(data.user.id, day, parsed.data.reason)) });
    } catch (error) {

@@ -28,6 +28,14 @@ beforeEach(() => {
   mocks.fetch.mockImplementation(async () => Response.json({ choices: [{ message: { content: JSON.stringify(output) } }] }));
 });
 describe("DB-only brief generation", () => {
+  it.each(["manual", "onboarding"] as const)("stops %s regeneration before provider work when the reservation denies expired-trial access", async reason => {
+    mocks.rpc.mockResolvedValueOnce({ data: { allowed: false, status: 403, error: "Brief regeneration requires Premium." }, error: null });
+    await expect(generateDailyBrief(id, "2026-11-06", reason)).rejects.toMatchObject({ status: 403 });
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("loads only user-owned inputs with 7/30/14-day windows and bounded context", async () => {
     await generateDailyBrief(id, "2026-11-06");
     for (const table of ["niche_news", "peer_prices", "competitor_activity", "competitor_summaries"]) expect(mocks.filters).toHaveBeenCalledWith(table, "eq", "user_id", id);
