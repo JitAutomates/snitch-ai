@@ -1,4 +1,9 @@
-# Current request: manual extra competitors
+# Current request: selected security findings
+- [x] Fix and test trusted signup/billing return destinations and password-reset lockout prevention; 171 tests and preview checks pass.
+- [x] Mark three selected code findings fixed; dismiss intentional public reset-email behavior after verifying mailbox-only proof delivery.
+- [ ] Enable Supabase leaked-password protection. Waiting on the owner's external Supabase dashboard setting.
+
+# Previous request: manual extra competitors
 - [x] Add server-only, atomic three-slot saving and apply the SQL to the connected project.
 - [x] Add Monitors list, add/remove form and existing activity refresh action; preserve Premium detail gates.
 - [x] Test validation, ownership, limits, auto-peer preservation and workflow inclusion.

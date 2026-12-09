@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { trustedAppOrigin } from "./app-origin.server";
 
 export function getStripe(): Stripe {
   const key = process.env["STRIPE_SECRET_KEY"];
@@ -10,14 +11,8 @@ export function getStripe(): Stripe {
   });
 }
 
-export function appOrigin(request?: Request): string {
-  const fromEnv = process.env["SNITCH_APP_URL"]?.replace(/\/$/, "");
-  if (fromEnv) return fromEnv;
-  if (request) {
-    const url = new URL(request.url);
-    return url.origin;
-  }
-  throw new Error("SNITCH_APP_URL is not set");
+export function appOrigin(_request?: Request): string {
+  return trustedAppOrigin();
 }
 
 export async function bearerUserId(request: Request): Promise<string | null> {

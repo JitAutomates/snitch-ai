@@ -69,9 +69,8 @@ async function post({ request }: { request: Request }) {
       process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
     if (!url || !anon) return json({ error: "Auth is not configured" }, 500);
 
-    const origin =
-      process.env["SNITCH_APP_URL"]?.replace(/\/$/, "") ??
-      new URL(request.url).origin;
+    const { trustedAppOrigin } = await import("@/server/app-origin.server");
+    const origin = trustedAppOrigin();
 
     const client = createClient(url, anon, {
       auth: { persistSession: false, autoRefreshToken: false, storage: undefined },

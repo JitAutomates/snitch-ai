@@ -59,6 +59,17 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
 describe("server minimum age", () => {
+  it("signup never uses an untrusted request host for email confirmation", async () => {
+    vi.stubEnv("SNITCH_APP_URL", undefined);
+    const response = await signup({ request: new Request("https://attacker.invalid/api/auth/signup", {
+      method: "POST", headers: { "Content-Type": "application/json", Host: "attacker.invalid" },
+      body: JSON.stringify({ email: "age-test@example.invalid", password: "test-only-password-927", birth_date: "2013-12-03", agree: true }),
+    }) });
+    expect(response.status).toBe(200);
+    expect(mocks.signup).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ emailRedirectTo: "https://snitchv1.lovable.app" }),
+    }));
+  });
   it("sign-up accepts the 13th birthday and reaches authentication", async () => {
     expect((await submit(signup, "2013-12-03", true)).status).toBe(200);
     expect(mocks.signup).toHaveBeenCalledOnce();

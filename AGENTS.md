@@ -26,3 +26,5 @@
 - Workflow competitor reads use separate automatic/manual bounds in competitors.server.ts, and automatic replacement deletes only Exa rows with conflict-ignore inserts; this preserves manual IDs and includes extra peers in research.
 - Automatic peer persistence is isolated in persist-auto-competitors.server.ts so preservation of manual records can be regression-tested without another provider call path.
 - Keep billing protection in the native profiles_protect trigger; never call a trigger function as an ordinary function, which breaks trusted Stripe customer and subscription writes.
+- Signup and Stripe return destinations use trustedAppOrigin, never request hosts, to prevent caller-controlled redirects.
+- Wrong password-reset codes must not mutate an owner's challenge or impose account-wide lockouts; only mailbox proof permits verification writes.

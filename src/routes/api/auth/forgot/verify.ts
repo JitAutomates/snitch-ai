@@ -22,7 +22,6 @@ async function post({ request }: { request: Request }) {
       normalizeEmail,
       hashSecret,
       generateResetToken,
-      MAX_VERIFY_ATTEMPTS,
       RESET_TOKEN_TTL_MS,
     } = await import("@/server/password-reset");
 
@@ -31,7 +30,7 @@ async function post({ request }: { request: Request }) {
 
     const { data: rows, error } = await db
       .from("password_reset_challenges")
-      .select("id, code_hash, expires_at, attempt_count, verified_at, consumed_at")
+      .select("id, code_hash, expires_at, verified_at, consumed_at")
       .eq("email_normalized", email)
       .is("consumed_at", null)
       .order("created_at", { ascending: false })
@@ -43,25 +42,18 @@ async function post({ request }: { request: Request }) {
           id: number;
           code_hash: string;
           expires_at: string;
-          attempt_count: number;
           verified_at: string | null;
           consumed_at: string | null;
         }
       | undefined;
 
     if (!row) return json({ error: "Invalid or expired code. Request a new one." }, 400);
-    if (row.attempt_count >= MAX_VERIFY_ATTEMPTS) {
-      return json({ error: "Too many attempts. Request a new code." }, 429);
-    }
     if (Date.parse(row.expires_at) < Date.now()) {
       return json({ error: "Code expired. Request a new one." }, 400);
     }
 
     if (row.code_hash !== codeHash) {
-      await db
-        .from("password_reset_challenges")
-        .update({ attempt_count: row.attempt_count + 1 })
-        .eq("id", row.id);
+      // An unproven caller must never mutate or lock the mailbox owner's challenge.
       return json({ error: "Invalid or expired code. Request a new one." }, 400);
     }
 
