@@ -64,7 +64,13 @@ async function post({ request }: { request: Request }) {
         .from("profiles")
         .update({ stripe_customer_id: customerId })
         .eq("id", userId);
-      if (upErr) return json({ error: "Could not save Stripe customer" }, 500);
+      if (upErr) {
+        console.error("[stripe/checkout] customer save failed", {
+          code: upErr.code,
+          message: upErr.message,
+        });
+        return json({ error: "Could not save Stripe customer" }, 500);
+      }
     }
 
     const origin = appOrigin(request);

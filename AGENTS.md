@@ -24,3 +24,4 @@
 - Manual competitors use the authenticated manual API and a service-role-only, owner-locking SQL slot allocator; this enforces concurrent caps without browser writes.
 - Workflow competitor reads use separate automatic/manual bounds in competitors.server.ts, and automatic replacement deletes only Exa rows with conflict-ignore inserts; this preserves manual IDs and includes extra peers in research.
 - Automatic peer persistence is isolated in persist-auto-competitors.server.ts so preservation of manual records can be regression-tested without another provider call path.
+- Keep billing protection in the native profiles_protect trigger; never call a trigger function as an ordinary function, which breaks trusted Stripe customer and subscription writes.
