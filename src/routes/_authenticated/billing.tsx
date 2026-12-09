@@ -120,33 +120,40 @@ function Billing() {
     navigate({ to: "/auth", replace: true });
   }
 
-  async function startCheckout() {
+  async function startCheckout(interval: "monthly" | "yearly" = "monthly") {
     setBusy(true);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) {
-        toast.error("Sign in to upgrade.");
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Sign in required");
         return;
       }
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
+        body: JSON.stringify({ interval }),
       });
-      const body = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
+      const body = (await res.json().catch(() => null)) as {
+        url?: string;
+        error?: string;
+      } | null;
       if (!res.ok || !body?.url) {
         toast.error(body?.error ?? "Could not start checkout.");
         return;
       }
       window.location.href = body.url;
+    } catch {
+      toast.error("Could not start checkout.");
     } finally {
       setBusy(false);
     }
   }
-
+  
   async function openPortal() {
     setBusy(true);
     try {
