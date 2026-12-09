@@ -71,7 +71,7 @@ function OnboardingPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [industry, setIndustry] = useState("");
   const [product, setProduct] = useState("");
-  const [region, setRegion] = useState("");
+  const [region, setRegion] = useState("Hong Kong");
   const [scale, setScale] = useState("");
   const [salesVolume, setSalesVolume] = useState("");
   const [busy, setBusy] = useState(false);
@@ -184,6 +184,11 @@ function OnboardingPage() {
           Step {stepIndex + 1} of {STEPS.length}
         </p>
         <h1 className="mt-2 text-3xl">{titles[step]}</h1>
+        {step === "region" && (
+          <p id="region-guidance" className="mt-2 text-xs text-muted-foreground">
+            Snitch is made for Hong Kong market. If your market is somewhere else, choose otherwise—quality of features may vary
+          </p>
+        )}
 
         <form onSubmit={onSubmit} className="mt-6 space-y-6">
           {step === "industry" && (
@@ -220,13 +225,18 @@ function OnboardingPage() {
             <div className="space-y-2">
               <Label htmlFor="region">Region</Label>
               <Select value={region} onValueChange={setRegion} required>
-                <SelectTrigger id="region" className="w-full">
+                <SelectTrigger id="region" className="w-full" aria-describedby="region-guidance">
                   <SelectValue placeholder="Select a country" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
                   {COUNTRIES.map((c) => (
                     <SelectItem key={c} value={c}>
                       {c}
+                      {c === "Hong Kong" && (
+                        <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                          Recommended
+                        </span>
+                      )}
                     </SelectItem>
                   ))}
                 </SelectContent>
