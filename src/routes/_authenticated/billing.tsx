@@ -325,15 +325,28 @@ function Billing() {
         </p>
       )}
     </div>
-    {isTrial ? (
-      <Button
-        className="w-full"
-        disabled={busy}
-        onClick={() => void startCheckout()}
-      >
-        {busy ? "Redirecting…" : "Upgrade to keep Premium — HK$80/mo"}
-      </Button>
-    ) : (
+        {isTrial ? (
+      <div className="space-y-2">
+        <Button
+          className="w-full"
+          disabled={busy}
+          onClick={() => void startCheckout("monthly")}
+        >
+          {busy ? "Redirecting…" : "Monthly — HK$80/mo"}
+        </Button>
+        <Button
+          variant="secondary"
+          className="w-full border-[#d4af37]/40 text-[#d4af37]"
+          disabled={busy}
+          onClick={() => void startCheckout("yearly")}
+        >
+          {busy ? "Redirecting…" : "Yearly — HK$700/yr"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Card required for paid plans. Trial ends when the countdown hits zero unless you upgrade.
+        </p>
+      </div>
+    ) : premium ? (
       <Button
         variant="secondary"
         className="w-full"
@@ -342,6 +355,27 @@ function Billing() {
       >
         {busy ? "Opening…" : "Manage subscription"}
       </Button>
+    ) : (
+      <div className="space-y-2">
+        <Button
+          className="w-full"
+          disabled={busy}
+          onClick={() => void startCheckout("monthly")}
+        >
+          {busy ? "Redirecting…" : "Monthly — HK$80/mo"}
+        </Button>
+        <Button
+          variant="secondary"
+          className="w-full border-[#d4af37]/40"
+          disabled={busy}
+          onClick={() => void startCheckout("yearly")}
+        >
+          {busy ? "Redirecting…" : "Yearly — HK$700/yr · save ~2 months"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Secure Stripe checkout. Cancel anytime from Manage subscription.
+        </p>
+      </div>
     )}
   </>
 ) : (
