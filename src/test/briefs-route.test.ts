@@ -29,7 +29,7 @@ describe("daily briefs authentication", () => {
   it.each(["onboarding", "manual"])("uses only verified JWT identity for %s", async reason => {
     expect((await request({ reason }, "user-token")).status).toBe(200);
     expect(mocks.getUser).toHaveBeenCalledWith("user-token");
-    expect(mocks.generate).toHaveBeenCalledExactlyOnceWith(id, new Date().toISOString().slice(0, 10));
+    expect(mocks.generate).toHaveBeenCalledExactlyOnceWith(id, new Date().toISOString().slice(0, 10), reason);
   });
   it("rejects injected user_id and force fields", async () => {
     expect((await request({ reason: "manual", user_id: id }, "user-token")).status).toBe(400);
@@ -44,7 +44,7 @@ describe("daily briefs authentication", () => {
   it.each(["news-cron", "peer-cron"])("allows %s for daily generation", async token => {
     expect((await request({ reason: "daily" }, token)).status).toBe(200);
     expect(mocks.eq).toHaveBeenCalledWith("onboarded", true); expect(mocks.getUser).not.toHaveBeenCalled();
-    expect(mocks.generate).toHaveBeenCalledExactlyOnceWith(id, new Date().toISOString().slice(0, 10));
+    expect(mocks.generate).toHaveBeenCalledExactlyOnceWith(id, new Date().toISOString().slice(0, 10), "daily");
   });
   it("rejects user JWT as daily authorization before admin access", async () => {
     expect((await request({ reason: "daily" }, "user-token")).status).toBe(401);

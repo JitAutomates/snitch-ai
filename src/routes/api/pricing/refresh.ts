@@ -76,8 +76,9 @@ async function post({ request }: { request: Request }) {
           if (result.failures?.length) failures.push(...result.failures);
         } catch (err) {
           const msg = err instanceof Error ? err.message : "user failed";
-          // Table missing should fail the job clearly
-          if (msg.includes("Could not save peer prices")) throw err;
+          // Missing storage or a provider denial should stop the run instead of
+          // repeatedly failing for every remaining profile.
+          if (msg.includes("Could not save peer prices") || msg.includes("Website extraction failed")) throw err;
           failures.push(`${user.id}: ${msg.slice(0, 100)}`);
         }
       }

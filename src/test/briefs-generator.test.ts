@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ from: vi.fn(), fetch: vi.fn(), upsert: vi.fn(), update: vi.fn(), filters: vi.fn(), limits: vi.fn() }));
+const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), fetch: vi.fn(), upsert: vi.fn(), update: vi.fn(), filters: vi.fn(), limits: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerOnlyFn: (fn: unknown) => fn }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from } }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from, rpc: mocks.rpc } }));
 import { generateDailyBrief } from "@/server/briefs/generate-daily-brief";
 const id = "11111111-1111-4111-8111-111111111111";
 const output = { title: "No collected updates", body: "No news, prices or activity has been collected.", action_plan: "Check monitors.\nReview saved inputs.\nRevisit tomorrow.", highlights: [] };
@@ -21,6 +21,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("LLM_API_KEY", "test-key"); vi.stubEnv("LLM_BASE_URL", "https://llm.example.com/v1"); vi.stubEnv("LLM_MODEL", "test-model");
   mocks.from.mockImplementation(builder); mocks.upsert.mockResolvedValue({ error: null });
+  mocks.rpc.mockImplementation(async (name: string) => name === "reserve_brief_generation"
+    ? { data: { allowed: true, reservation_id: "33333333-3333-4333-8333-333333333333" }, error: null }
+    : { data: true, error: null });
   vi.stubGlobal("fetch", mocks.fetch);
   mocks.fetch.mockImplementation(async () => Response.json({ choices: [{ message: { content: JSON.stringify(output) } }] }));
 });

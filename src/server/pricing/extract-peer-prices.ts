@@ -21,26 +21,10 @@ const Peers = z
   )
   .max(PRICING_PEER_LIMIT);
 
-/** Homepage + common pricing paths, same origin, de-duped. */
+/** Extract only the saved company URL; never invent additional pages to request. */
 function pricingCandidateUrls(companyUrl: string): string[] {
   const base = publicCompanyUrl(companyUrl);
-  if (!base) return [];
-  const origin = new URL(base).origin;
-  const paths = ["", "/pricing", "/plans", "/price", "/pricing/", "/plans/"];
-  const out: string[] = [];
-  const seen = new Set<string>();
-  for (const path of paths) {
-    try {
-      const href = path === "" ? base : new URL(path, origin).href;
-      const safe = publicCompanyUrl(href);
-      if (!safe || isBlockedCompanyHost(safe) || seen.has(safe)) continue;
-      seen.add(safe);
-      out.push(safe);
-    } catch {
-      /* skip */
-    }
-  }
-  return out.slice(0, 4);
+  return base ? [base] : [];
 }
 
 function normalizeCurrency(raw: string): string {
