@@ -1,15 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+function isAllowedCronToken(token: string): boolean {
+  const secrets = [
+    process.env["NEWS_CRON_SECRET"],
+    process.env["PEER_MONTHLY_CRON_SECRET"],
+  ].filter((s): s is string => Boolean(s && s.length > 0));
+
+  if (secrets.length === 0) return false;
+
+  const digest = (value: string) =>
+    createHash("sha256").update(value, "utf8").digest();
+  const tokenDigest = digest(token);
+  return secrets.some((secret) =>
+    timingSafeEqual(tokenDigest, digest(secret)),
+  );
+}
+
 async function post({ request }: { request: Request }) {
   try {
-    const { authenticateCronRequest } = await import(
-      "@/integrations/supabase/cron-auth"
+    const match = /^Bearer ([^\s,]+)$/i.exec(
+      request.headers.get("authorization") ?? "",
     );
-    const denied = await authenticateCronRequest(request);
-    if (denied) return denied;
+    const token = match?.[1];
+    if (!token) return json({ error: "Unauthorized" }, 401);
+
+    if (!isAllowedCronToken(token)) {
+      try {
+        const { authenticateCronRequest } = await import(
+          "@/integrations/supabase/cron-auth"
+        );
+        const denied = await authenticateCronRequest(request);
+        if (denied) return denied;
+      } catch {
+        return json({ error: "Unauthorized" }, 401);
+      }
+    }
 
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
