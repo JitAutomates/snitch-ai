@@ -6,11 +6,14 @@ export function buildNicheNewsSearchQuery(input: {
   region: string;
 }): string {
   const { industry, product, region } = input;
-  return (
+  const originalQuery = (
     `${industry} startup news ${region} ` +
     `${product} competitors funding regulation market ` +
     `last 7 days`
   );
+  return region === "Hong Kong"
+    ? `${originalQuery}\nCheck hk01.com, scmp.com, thestandard.com.hk, and hongkongfp.com, rthk.hk, and news.gov.hk first before moving to international news.`
+    : originalQuery;
 }
 
 export function buildNicheNewsSystemPrompt(): string {
