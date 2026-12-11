@@ -1,5 +1,61 @@
 /** Fixed templates — only interpolate profile fields. */
 
+export const HONG_KONG_NEWS_DOMAINS = [
+  "scmp.com", "hk01.com", "thestandard.com.hk", "hongkongfp.com", "rthk.hk", "news.gov.hk",
+] as const;
+
+export function isHongKongRegion(region: string): boolean {
+  return ["hong kong", "hk", "hong kong sar"].includes(region.trim().toLowerCase());
+}
+
+type NewsQueryProfile = { industry: string; product: string; region: string };
+
+export function buildPhase1Query(input: NewsQueryProfile): string {
+  return buildNicheNewsSearchQuery({ ...input, region: "Hong Kong" });
+}
+
+export function buildPhase2Query(input: NewsQueryProfile): string {
+  return buildNicheNewsSearchQuery(
+    isHongKongRegion(input.region) ? { ...input, region: "Hong Kong" } : input,
+  );
+}
+
+export type NewsSearchResult = { title: string; url: string; content: string };
+
+/** Ignore empty evidence and deduplicate in input order, preserving local priority. */
+export function mergeNewsSearchResults(
+  ...groups: Array<Array<{ title?: string; url?: string; content?: string }>>
+): NewsSearchResult[] {
+  const urls = new Set<string>();
+  const titles = new Set<string>();
+  const merged: NewsSearchResult[] = [];
+  for (const result of groups.flat()) {
+    const title = result.title?.trim();
+    const url = result.url?.trim();
+    const content = result.content?.trim();
+    if (!title || !url || !content) continue;
+    let parsed: URL;
+    try { parsed = new URL(url); } catch { continue; }
+    if (!["https:", "http:"].includes(parsed.protocol)) continue;
+    parsed.hash = "";
+    const urlKey = parsed.href.replace(/\/$/, "");
+    const titleKey = title.toLowerCase().replace(/\s+/g, " ");
+    if (urls.has(urlKey) || titles.has(titleKey)) continue;
+    urls.add(urlKey);
+    titles.add(titleKey);
+    merged.push({ title, url, content });
+    if (merged.length === 8) break;
+  }
+  return merged;
+}
+
+export function isHongKongNewsUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return HONG_KONG_NEWS_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+  } catch { return false; }
+}
+
 export function buildNicheNewsSearchQuery(input: {
   industry: string;
   product: string;
@@ -31,13 +87,17 @@ export function buildNicheNewsUserPrompt(input: {
   product: string;
   region: string;
   searchContext: string;
+  preferLocal?: boolean;
 }): string {
   return (
     `Industry: ${input.industry}\n` +
     `Product: ${input.product}\n` +
     `Region focus: ${input.region}\n\n` +
     `Search material:\n${input.searchContext}\n\n` +
-    `Write 3 niche news articles relevant to this founder.`
+    `Write 3 niche news articles relevant to this founder.` +
+    (input.preferLocal
+      ? ` Prefer citing the material marked Local phase 1 when relevant to the industry and product. Do not invent local stories or use unrelated stories just because they are local.`
+      : "")
   );
 }
 

@@ -1,6 +1,12 @@
 import { createServerOnlyFn } from "@tanstack/react-start";
 import {
-  buildNicheNewsSearchQuery,
+  buildPhase1Query,
+  buildPhase2Query,
+  HONG_KONG_NEWS_DOMAINS,
+  isHongKongRegion,
+  isHongKongNewsUrl,
+  mergeNewsSearchResults,
+  type NewsSearchResult,
   buildNicheNewsSystemPrompt,
   buildNicheNewsUserPrompt,
   NICHE_NEWS_ARTICLE_COUNT,
@@ -30,28 +36,55 @@ export const generateNicheNews = createServerOnlyFn(
     const tavilyKey = process.env["TAVILY_API_KEY"];
     if (!tavilyKey) throw new Error("TAVILY_API_KEY is not configured");
 
-    const searchQuery = buildNicheNewsSearchQuery(profile);
+    async function search(query: string, localOnly = false): Promise<NewsSearchResult[]> {
+      const tavilyRes = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({
+          api_key: tavilyKey,
+          query,
+          search_depth: "basic",
+          include_answer: false,
+          max_results: 8,
+          ...(isHongKongRegion(profile.region) ? { time_range: "week" } : {}),
+          ...(localOnly ? { include_domains: HONG_KONG_NEWS_DOMAINS } : {}),
+        }),
+      });
+      if (!tavilyRes.ok) {
+        throw new Error(`Tavily request failed (${tavilyRes.status})`);
+      }
 
-    const tavilyRes = await fetch("https://api.tavily.com/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        api_key: tavilyKey,
-        query: searchQuery,
-        search_depth: "basic",
-        include_answer: false,
-        max_results: 8,
-      }),
-    });
-    if (!tavilyRes.ok) {
-      throw new Error(`Tavily request failed (${tavilyRes.status})`);
+      const tavilyData = (await tavilyRes.json()) as {
+        results?: Array<{ title?: string; url?: string; content?: string }>;
+      };
+
+      const hits = tavilyData.results ?? [];
+      return mergeNewsSearchResults(localOnly ? hits.filter((r) => r.url && isHongKongNewsUrl(r.url)) : hits);
     }
 
-    const tavilyData = (await tavilyRes.json()) as {
-      results?: Array<{ title?: string; url?: string; content?: string }>;
-    };
-
-    const results = tavilyData.results ?? [];
+    const hongKong = isHongKongRegion(profile.region);
+    let localResults: NewsSearchResult[] = [];
+    let results: NewsSearchResult[];
+    if (hongKong) {
+      try {
+        localResults = await search(buildPhase1Query(profile), true);
+      } catch {
+        // A failed or timed-out local search gets exactly one unrestricted fallback.
+      }
+      results = localResults;
+      if (localResults.length < 3) {
+        try {
+          results = mergeNewsSearchResults(localResults, await search(buildPhase2Query(profile)));
+        } catch (error) {
+          if (localResults.length === 0) throw error;
+          // Keep usable local evidence if only the fallback failed.
+        }
+      }
+    } else {
+      results = await search(buildPhase2Query(profile));
+    }
+    const localUrls = new Set(localResults.map((r) => r.url));
     const sourceUrls = results
       .map((r) => r.url)
       .filter((u): u is string => Boolean(u))
@@ -60,7 +93,7 @@ export const generateNicheNews = createServerOnlyFn(
     const searchContext = results
       .map(
         (r, i) =>
-          `[${i + 1}] ${r.title ?? ""}\nURL: ${r.url ?? ""}\n${(r.content ?? "").slice(0, 500)}`,
+          `[${i + 1}] ${localUrls.has(r.url) ? "Local phase 1: " : ""}${r.title}\nURL: ${r.url}\n${r.content.slice(0, 500)}`,
       )
       .join("\n\n")
       .slice(0, 12000);
@@ -91,6 +124,7 @@ export const generateNicheNews = createServerOnlyFn(
         role: "user" as const,
         content: buildNicheNewsUserPrompt({
           ...profile,
+          preferLocal: hongKong,
           searchContext:
             searchContext || "No search hits; write cautious generic sector notes.",
         }),

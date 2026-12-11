@@ -1,4 +1,8 @@
-# Current request: selected security findings
+# Current request: two-phase Hong Kong niche news
+- [x] Centralize region aliases and local domains; add conditional local-first Tavily search without changing triggers or UI.
+- [x] Verify local coverage, fallback/errors, source ordering and unchanged non-HK requests: all 196 tests pass and build is clean. Live Tavily/LLM generation was not exercised.
+
+# Previous request: selected security findings
 - [x] Fix and test trusted signup/billing return destinations and password-reset lockout prevention; 171 tests and preview checks pass.
 - [x] Mark three selected code findings fixed; dismiss intentional public reset-email behavior after verifying mailbox-only proof delivery.
 - [ ] Enable Supabase leaked-password protection. Waiting on the owner's external Supabase dashboard setting.

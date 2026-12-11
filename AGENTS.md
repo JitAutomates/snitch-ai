@@ -28,4 +28,4 @@
 - Keep billing protection in the native profiles_protect trigger; never call a trigger function as an ordinary function, which breaks trusted Stripe customer and subscription writes.
 - Signup and Stripe return destinations use trustedAppOrigin, never request hosts, to prevent caller-controlled redirects.
 - Wrong password-reset codes must not mutate an owner's challenge or impose account-wide lockouts; only mailbox proof permits verification writes.
-- Keep region-specific Tavily news instructions in news-query.ts, appending to the original query only for the matching saved region so other regions and LLM prompts remain unchanged.
+- Keep HK region aliases, domains and query builders in news-query.ts; generate-niche-news.ts alone performs local-first search with one fallback below three usable unique hits, preserving other regions and trigger fan-out.
